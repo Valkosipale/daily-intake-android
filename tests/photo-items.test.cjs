@@ -14,7 +14,7 @@ test('invalid food lists, incomplete nutrients and invalid photo mappings are re
  const c=setup();const incomplete=food('Bad',[2],100);delete incomplete.salt_per_100g;
  for(const response of [null,{items:[]},{items:[food('A',[1],100),incomplete]},{items:[food('A',[0],100)]},{items:[food('A',[3],100)]},{items:[food('A',[],100)]},{items:[food('A',['1'],100)]}])assert.throws(()=>c.parsePhotoItems(JSON.stringify(response),2));
 });
-test('unrequested AI serving weights never prefill the individual food amounts',()=>{
+test('legacy typical_weight_g cannot override the explicit photo portion field',()=>{
  const f={...food('Sauce',[1],100),typical_weight_g:500};assert.equal(setup().parsePhotoItems(JSON.stringify({items:[f]}),1)[0].estimate.typicalWeightG,0);
 });
 test('photo analysis accepts more than twenty distinct foods without an app count cap',()=>{
@@ -30,4 +30,10 @@ test('prepared meals prefill estimated total portion while packaged products rem
  assert.equal(items[0].estimate.calPer100*items[0].estimate.typicalWeightG/100,420);
  assert.equal(items[1].estimate.typicalWeightG,0);
  for(const grams of [0,-1,'350',null]) assert.throws(()=>setup().parsePhotoItems(JSON.stringify({items:[{...meal,estimated_portion_grams:grams}]}),2));
+});
+test('first photo of an individual piece prefills approximate grams without a follow-up',()=>{
+ const single={...food('Large marmalade sweet',[1],330),is_prepared_meal:false,estimated_portion_grams:22};const item=setup().parsePhotoItems(JSON.stringify({items:[single]}),1)[0];
+ assert.equal(item.estimate.typicalWeightG,22);assert.match(item.estimate.weightLabel,/AI-estimated/);assert.equal(item.estimate.productContext.weightIsEstimate,true);assert.ok(Math.abs(item.estimate.calPer100*22/100-72.6)<1e-10);
+ for(const weight of [-1,'22',null])assert.throws(()=>setup().parsePhotoItems(JSON.stringify({items:[{...single,estimated_portion_grams:weight}]}),1));
+ assert.equal(setup().parsePhotoItems(JSON.stringify({items:[{...single,estimated_portion_grams:0}]}),1)[0].estimate.typicalWeightG,0);
 });

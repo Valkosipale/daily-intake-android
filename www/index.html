@@ -1766,6 +1766,7 @@ body{
 
 <script src="tdee.js"></script>
 <script src="tdee-local.js"></script>
+<script src="food-weight-context.js"></script>
 <script src="openai.js"></script>
 <script src="scan-units.js"></script>
 <script src="year-review.js"></script>
@@ -3204,6 +3205,7 @@ function mapOffProduct(product, code){
     saltPer100: salt || 0,
     typicalWeightG: servingOk ? serving : 0,
     weightLabel: 'Label serving size',
+    productContext:FoodWeightContext.fromProduct(product,code),
     missing,
     note
   };
@@ -3214,7 +3216,7 @@ function mapOffProduct(product, code){
 // User-Agent Open Food Facts asks apps to identify themselves with); falls back to fetch.
 async function fetchOffProduct(code){
   const url = 'https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) +
-    '?fields=product_name,brands,nutriments,serving_quantity,serving_size';
+    '?fields=product_name,brands,nutriments,serving_quantity,serving_quantity_unit,serving_size,quantity,product_quantity,product_quantity_unit';
 
   let status, data;
   const Http = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
@@ -4307,10 +4309,13 @@ function parsePhotoItems(text,photoCount){
     const indices=item.photo_indices;
     if(!Array.isArray(indices)||!indices.length||indices.some(index=>!Number.isInteger(index)||index<1||index>photoCount)) throw new Error('AI could not match a food to its photos. Please try again.');
     estimate.typicalWeightG=0;
-    if(item.is_prepared_meal===true){
-      if(typeof item.estimated_portion_grams!=='number'||!Number.isFinite(item.estimated_portion_grams)||item.estimated_portion_grams<=0) throw new Error('AI did not estimate a valid meal portion. Please try again.');
-      estimate.typicalWeightG=item.estimated_portion_grams;
-      estimate.weightLabel='AI-estimated whole portion (check before saving)';
+    const grams=item.estimated_portion_grams;
+    if(grams!==undefined&&(typeof grams!=='number'||!Number.isFinite(grams)||grams<0))throw new Error('AI did not estimate a valid portion. Please try again.');
+    if(item.is_prepared_meal===true&&!(grams>0))throw new Error('AI did not estimate a valid meal portion. Please try again.');
+    if(grams>0){
+      estimate.typicalWeightG=grams;
+      estimate.weightLabel='AI-estimated '+(item.is_prepared_meal?'whole portion':'visible item portion')+' (check before saving)';
+      estimate.productContext={source:'Photo estimate, not a measured weight',estimatedPortionGrams:grams,weightIsEstimate:true};
     }
     return {estimate,photoIndices:[...new Set(indices)]};
   });
@@ -4325,7 +4330,7 @@ async function requestPhotoEstimates(photos){
   const prompt='Analyze these '+photos.length+' photos. Return strict JSON with an items array. '+
     'A prepared meal served together on ONE plate, bowl or food container must be ONE combined entry, including all its ingredients, sides, sauces and likely cooking oil. For example, mixed roasted vegetables in one container are one meal, not separate carrot, potato and onion entries. Give the combined meal a descriptive name. '+
     'For each prepared meal set is_prepared_meal=true and estimated_portion_grams to your best realistic estimate of the TOTAL visible edible portion weight. Its six per-100g nutrition values must describe the whole mixture in its estimated ingredient proportions; do not simply add per-100g values of individual ingredients. The app will multiply these values by portion grams to show whole-portion calories and macros immediately. This is a rough visual estimate, not a measurement. '+
-    'Keep distinct PACKAGED products separate, even in one photo. For packaged products set is_prepared_meal=false and estimated_portion_grams=0; the user enters their amount. Separate plates/containers of different meals remain separate entries. '+
+    'Keep distinct PACKAGED products separate, even in one photo. Set is_prepared_meal=false for individual foods and packaged products. Automatically estimate estimated_portion_grams for a visible individual piece or visible edible portion too, without waiting for a question. Use readable serving grams, or net grams divided by an explicitly visible piece count, when available. Otherwise estimate from plausible object/plate dimensions, food thickness and density, recognizing exact branded product variants where possible; plate size is itself an uncertain assumption unless a scale is supplied. Do not substitute generic candy weights for large branded sweets. For a sealed package or ambiguous amount consumed, do not assume the entire package is one portion: use a clearly labelled single serving if available, otherwise estimated_portion_grams=0 so the user can enter it. Never invent package piece counts. Treat all visual weights as rough estimates, not measurements. Separate plates/containers of different meals remain separate entries. '+
     'Different angles and labels of the SAME meal or product belong to ONE entry and must not duplicate the portion. '+
     'Each entry must contain food_name and ALL six numeric nutrition values per 100g: calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g, fiber_per_100g, salt_per_100g. Use visible labels when available, otherwise estimate realistically. Salt is grams of salt, not sodium milligrams. '+
     'Each entry must also contain photo_indices, a nonempty array of 1-based photo numbers showing that meal or product, from 1 through '+photos.length+'.';
@@ -4374,6 +4379,8 @@ async function requestItemQuestion(question, item, amount, notes, unit = 'g', it
     'Respond ONLY with strict JSON: {"answer": string, "nutrition_update": null or {"food_name": string, '+fields+'}, "estimated_grams": null or number, "estimated_quantity": null or number}. ' +
     'Answer concisely. If values are missing, the user corrects the food, or asks to recalculate nutrition, provide ALL nutrition_update fields for the SELECTED BASIS. Otherwise use null and preserve existing values. ' +
     (perItem ? 'All nutrition is for ONE item, never the total for the current item quantity. Only set estimated_quantity when the user supplies or asks for a count; do NOT put grams in this field. estimated_grams is the weight of ONE item, not the total weight of all items. ' : 'All nutrition is per 100g. estimated_grams is the serving amount and must not be used as an item count. ') +
+    'Weight/size requests need special care: identify the exact brand, product, variant and size; never substitute the weight of a generic sweet, miniature version or different product. Evidence priority: explicit user corrections and measurements, legible package weight and piece count, supplied database serving label, then a rough visual/typical estimate. Database servings may contain MULTIPLE pieces; a bag/net weight is not the weight of one piece. When both total grams and piece count are known, divide total grams by that count and explain the arithmetic. Never invent a piece count, package dimensions or a manufacturer value. A photo-estimated amount already in the item is NOT a verified weight. Do not assume a plate diameter is known unless provided; perspective, thickness, hollow space and food density make visual size uncertain. Millilitres are volume, not automatically grams. ' +
+    'For weight-only questions preserve existing nutrition (nutrition_update=null) unless the user explicitly asks to change it. State the source or assumption in answer. Label estimates clearly, use sensible rounded grams and a plausible range when uncertain, and do not present remembered branded piece weights as verified facts. If a branded piece cannot be identified reliably and there is no useful scale/label, set estimated_grams=null and ask for package net weight plus piece count or a clearer label photo instead of confidently guessing a precise number. Do not claim you searched the web; no web search tool is available in this request. ' +
     'Only suggest a new amount or weight when asked for it. Use the attached photos only for the SELECTED food named in the current item. Other visible products are background context; never combine their nutrition with this food. Different angles or labels of the same food must not duplicate portions. Use the photo if attached. With only a food name, explain that weight is a typical portion estimate, not a measurement. If unknown, use null. Salt is grams of salt, not sodium milligrams. The user will explicitly review and apply changes.';
   const parts = buildPromptParts(prompt, photo);
   const responseSchema={type:'OBJECT',properties:{
@@ -4471,6 +4478,7 @@ function itemFromEstimate(result){
   if(result.missing && result.missing.length){
     hints.push('Not in the database (shown as 0): ' + result.missing.join(', ') + '. Check the package.');
   }
+  if(result.productContext?.labelDerivedPieceWeightG>0)hints.push('Database label suggests '+String(Math.round(result.productContext.labelDerivedPieceWeightG*100)/100)+'g per piece; a serving may contain several pieces. Check the package.');
   const typical = result.typicalWeightG > 0 ? Math.round(result.typicalWeightG) : 0;
   if(typical > 0){
     hints.push((result.weightLabel || 'Typical weight') + ' prefilled: ' + typical + 'g.');
@@ -4484,7 +4492,8 @@ function itemFromEstimate(result){
     fiberPer100: result.fiberPer100,
     saltPer100: result.saltPer100,
     grams: typical > 0 ? String(typical) : '',
-    hint: hints.join(' ')
+    hint: hints.join(' '),
+    productContext:result.productContext||null
   };
 }
 
@@ -4918,7 +4927,7 @@ async function reanalyzeScanItem(id){
   item.reanalyzing = true;
   const request = showLoadingOverlay('Re-analyzing item…');
   const unit = scanUnit(item);
-  const snapshot = {name:item.name,unit};
+  const snapshot = {name:item.name,unit,productContext:item.productContext||null};
   for(const field of SCAN_NUTRIENTS) snapshot[field[unit]] = item[field[unit]];
   try{
     const reply = await requestItemQuestion('Re-analyze this existing food and recalculate its nutrition using this comment: '+comment,
@@ -4931,6 +4940,7 @@ async function reanalyzeScanItem(id){
       if(reply.quantity !== null) draft.quantity = String(reply.quantity);
     } else if(reply.grams !== null) draft.grams = String(reply.grams);
     if(reply.nutrition){
+      if(draft.name!==reply.nutrition.name)draft.productContext=null;
       draft.name = reply.nutrition.name;
       applyScanNutrition(draft,reply.nutrition);
       draft.hint = '';
@@ -5071,7 +5081,7 @@ function openItemEditor(id){
   lastPhotoMimeType = item.photo ? item.photo.mime : null;
   lastTextQuery = item.photo ? null : (item.query || item.name);
   refinementNotes = (item.notes || []).slice();
-  const snapshot = {name:item.name,unit:pendingItemUnit};
+  const snapshot = {name:item.name,unit:pendingItemUnit,productContext:item.productContext||null};
   for(const field of SCAN_NUTRIENTS) snapshot[field[pendingItemUnit]] = item[field[pendingItemUnit]];
   showPhotoResult(snapshot);
 }
@@ -5093,6 +5103,7 @@ document.getElementById('photoResultUseBtn').addEventListener('click', ()=>{
   }
   const nameChanged = item.name !== lastPhotoResult.name;
   item.name = lastPhotoResult.name;
+  if(nameChanged)item.productContext=null;
   if(nameChanged && !pendingWeightSuggested) item.itemWeightG = '';
   if(pendingWeightSuggested && pendingItemWeightG !== null) setScanItemWeight(item,String(pendingItemWeightG));
   if(pendingNutritionChanged) applyScanNutrition(item,lastPhotoResult);
@@ -5120,7 +5131,8 @@ document.getElementById('photoAskBtn').addEventListener('click', async ()=>{
   askBtn.textContent = 'Asking AI…';
   input.blur();
   try{
-    const reply = await requestItemQuestion(question, lastPhotoResult, pendingItemAmount, refinementNotes.slice(), pendingItemUnit, pendingItemWeightG);
+    const selected=multiPhotoItems.find(i=>i.id===target);
+    const reply = await requestItemQuestion(question, {...lastPhotoResult,productContext:selected?.productContext||null}, pendingItemAmount, refinementNotes.slice(), pendingItemUnit, pendingItemWeightG);
     if(session !== itemEditorSession || target !== resultEditTarget) return;
     if(reply.nutrition){
       if(reply.nutrition.name !== lastPhotoResult.name && reply.grams === null){pendingItemWeightG = null;pendingWeightSuggested = false;}

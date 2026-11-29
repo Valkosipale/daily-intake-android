@@ -1,4 +1,4 @@
-name: Exclude removed months from calibration
+name: Improve photo portions and weight questions
 
 on:
   push:
@@ -134,17 +134,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-excluded-months-debug.apk
-          sha256sum daily-intake-excluded-months-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-photo-portions-debug.apk
+          sha256sum daily-intake-photo-portions-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Months removed from the yearly view now also stay out of adaptive TDEE calibration. Their calorie/activity dates and weigh-ins are excluded, and excluded gaps cannot be bridged by dropping them from the intake average.
+          First-photo analysis now automatically prefills approximate grams for visible individual foods as well as prepared meals, with an AI-estimated label and editable amount. Different views do not duplicate portions. Sealed packages without a clear serving amount stay unweighed instead of assuming the whole package was eaten.
 
-          Changing the removed-month selection clears the learned correction and stability history so excluded months cannot retain indirect influence. The once-per-day guard and saved historical estimates remain intact. Original food, fasting, steps, workouts and weights are preserved. Restoring months makes their data eligible again under normal quality rules.
+          Barcode scans now retain serving text, brand, package quantity and available net-weight metadata from the existing Open Food Facts lookup. Explicit label grams and piece counts can establish a per-piece weight, kept separate from multi-piece serving and whole-package weights. This context reaches both Ask AI and inline re-analysis.
 
-          All 90 automated tests passed, including removal, learned-offset reset, restored eligibility, source-selection checks on backup import, preservation and the daily guard. Browser checks passed for yearly remove/cancel/restore, totals, records, persistence, backups and mobile layout. Retains live monthly totals, visible steps, personalized TDEE and the update signing key.
+          Weight prompts prioritize user measurements and readable labels, distinguish exact product variants, explain label arithmetic, preserve nutrition for weight-only questions, and request missing label details rather than confidently inventing precise branded-piece weights. Visual estimates remain uncertain; no live web search or product-specific hardcoded weight was added.
+
+          All 93 automated tests passed. Browser checks with mocked OpenAI replies verified automatic individual-portion prefill, estimate labels, serving/package context reaching both question flows and application of a reviewed amount. No paid live AI request was made; real-world estimation accuracy remains approximate. Includes previous improvements and retains the update signing key.
           NOTES
-          if gh release view excluded-months-preview-2026-11-27 >/dev/null 2>&1; then
-            gh release upload excluded-months-preview-2026-11-27 daily-intake-excluded-months-debug.apk SHA256SUMS --clobber
+          if gh release view photo-portions-preview-2026-11-29 >/dev/null 2>&1; then
+            gh release upload photo-portions-preview-2026-11-29 daily-intake-photo-portions-debug.apk SHA256SUMS --clobber
           else
-            gh release create excluded-months-preview-2026-11-27 daily-intake-excluded-months-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Exclude removed months from adaptive TDEE' --notes-file release-notes.md --prerelease --latest=false
+            gh release create photo-portions-preview-2026-11-29 daily-intake-photo-portions-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Automatic photo portions and better weight context' --notes-file release-notes.md --prerelease --latest=false
           fi
