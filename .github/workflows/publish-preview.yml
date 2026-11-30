@@ -1,4 +1,4 @@
-name: Add Ask AI to logged-food edits
+name: Match TDEE balance value color
 
 on:
   push:
@@ -134,19 +134,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-edit-ask-ai-debug.apk
-          sha256sum daily-intake-edit-ask-ai-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-white-balance-debug.apk
+          sha256sum daily-intake-white-balance-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Adds a question box and Ask AI button to the food form when editing an existing log entry with the pencil button. Uses the selected Gemini/OpenAI provider, current draft nutrition/amount and the user's correction. Suggestions populate the editable form; Save changes updates the same entry and Cancel leaves the stored entry unchanged.
+          Makes the numeric balance amount and kcal unit white/off-white, matching the other values in the TDEE detail panel. Applies to projected and historical balances, both above and below TDEE. Keeps the surrounding explanatory text and calculations unchanged.
 
-          Late responses are ignored after canceling, changing dates/items, deleting the item or changing draft inputs while AI is working. Per-item quantities remain separate from gram weights. Older entries with no serving amount are treated as one whole portion rather than incorrectly interpreting their totals as per100g values.
-
-          Single scanned items now retain compact product/serving context and correction notes for later pencil edits. Original scan photos are not persisted; the editor explains that it uses food values and the message. No new external API or dependency.
-
-          All 93 existing automated tests passed. Browser checks with mocked replies verified edit-only visibility, draft review, same-ID save without duplicates, cancel, input/date race guards, per-item calculations and legacy totals. Retains all previous improvements and the update signing key.
+          Verified the computed color matches the other TDEE values in the browser. Includes all previous features and retains the update signing key.
           NOTES
-          if gh release view edit-ask-ai-preview-2026-11-30 >/dev/null 2>&1; then
-            gh release upload edit-ask-ai-preview-2026-11-30 daily-intake-edit-ask-ai-debug.apk SHA256SUMS --clobber
+          if gh release view white-balance-preview-2026-11-30 >/dev/null 2>&1; then
+            gh release upload white-balance-preview-2026-11-30 daily-intake-white-balance-debug.apk SHA256SUMS --clobber
           else
-            gh release create edit-ask-ai-preview-2026-11-30 daily-intake-edit-ask-ai-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Ask AI while editing a logged food' --notes-file release-notes.md --prerelease --latest=false
+            gh release create white-balance-preview-2026-11-30 daily-intake-white-balance-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'White calorie balance value in TDEE details' --notes-file release-notes.md --prerelease --latest=false
           fi

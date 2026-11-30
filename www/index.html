@@ -426,6 +426,7 @@ body{
   line-height:1.5;
 }
 .tdee-detail-row{display:flex;justify-content:space-between;gap:12px;text-align:left;padding:5px 0;border-bottom:1px solid var(--hair);}
+.tdee-balance-value{color:var(--ink);}
 .tdee-detail-row strong{text-align:right;font-weight:400;color:var(--ink);flex-shrink:0;max-width:50%;}
 .body-tdee .big{
   font-family:'Archivo Black',sans-serif;
@@ -3802,7 +3803,7 @@ function updateBodyPreview(){
   const title=currentDate>=todayStr()?'Personalized TDEE · full-day projection':saved?'Preserved historical TDEE':'Personalized TDEE · recalculated';
   el.innerHTML=escapeHtml(title)+`<span class="big">${displayed.toLocaleString()} kcal</span>`+tdeeBreakdown(t,tdeeContext?.observation);
   const intake=getDayTotalsFromStorage(currentDate);
-  if(intake.count||intake.fasting)el.innerHTML+=`<p class="body-note">${currentDate>=todayStr()?'Projected balance (intake so far)':'Estimated balance'}: ${Math.round(Math.abs(displayed-intake.cal)).toLocaleString()} kcal ${displayed>=intake.cal?'below':'above'} TDEE.</p>`;
+  if(intake.count||intake.fasting)el.innerHTML+=`<p class="body-note">${currentDate>=todayStr()?'Projected balance (intake so far)':'Estimated balance'}: <span class="tdee-balance-value">${Math.round(Math.abs(displayed-intake.cal)).toLocaleString()} kcal</span> ${displayed>=intake.cal?'below':'above'} TDEE.</p>`;
 
 }
 
