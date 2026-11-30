@@ -56,6 +56,7 @@
     const App = capacitor.Plugins?.App || capacitor.registerPlugin('App');
     Promise.resolve(App.addListener('backButton', ()=>{
       if(closeTopDialog()) return;
+      if(typeof closeFoodEditForBack==='function' && closeFoodEditForBack()) return;
       return App.exitApp();
     })).catch(error=>console.error('Could not register Android Back navigation',error));
   }

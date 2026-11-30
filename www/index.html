@@ -2262,6 +2262,18 @@ function exitEditMode(){
   setEntryUnit('g');
 }
 
+// Inline editing is a secondary screen even though it shares the main page.
+// Use the same cancel path so unsaved fields and pending AI replies are cleared.
+function closeFoodEditForBack(){
+  if(editingId===null)return false;
+  const id=editingId;
+  document.activeElement?.blur();
+  exitEditMode();
+  const button=Array.from(document.querySelectorAll('.entry .edit')).find(button=>button.getAttribute('data-id')===id);
+  button?.closest('.entry')?.scrollIntoView({block:'center',behavior:'auto'});
+  return true;
+}
+
 function editAIFormSnapshot(){
   return JSON.stringify([entryUnit,...['fName','fGrams','fCal','fProtein','fCarbs','fFat','fFiber','fSalt'].map(id=>document.getElementById(id).value)]);
 }
