@@ -1469,6 +1469,15 @@ body{
         </div>
       </div>
       <div class="serving-preview" id="servingPreview">Enter serving size and per-100g values to see the total</div>
+      <div id="editAIPanel" hidden style="margin:12px 0;">
+        <div class="field full">
+          <label for="editAIQuestion">Ask AI about this food</label>
+          <textarea id="editAIQuestion" class="api-key-input" rows="2" placeholder="e.g. It is salmon with cream sauce. Recalculate the nutrition."></textarea>
+        </div>
+        <button type="button" id="editAIAskBtn" class="backup-btn" style="width:100%;margin-top:8px;">Ask AI</button>
+        <p id="editAIAnswer" class="body-note" role="status" style="white-space:pre-wrap;"></p>
+        <p class="body-note">Uses the saved food values and your message. Original scan photos are not stored. Review suggestions, then Save changes to update this entry.</p>
+      </div>
       <button type="submit" class="submit-btn" id="addBtn">Add to log</button>
     </form>
   </div>
@@ -2189,8 +2198,20 @@ function showConfirmModal(message, confirmLabel){
   });
 }
 
+let editAIRequestVersion=0,editAINotes=[],editAIWeight=null;
+function resetEditAI(item){
+  editAIRequestVersion++;
+  editAINotes=item&&Array.isArray(item.aiNotes)?item.aiNotes.slice(-10):[];
+  editAIWeight=item?.itemWeightG||null;
+  document.getElementById('editAIPanel').hidden=!item;
+  document.getElementById('editAIQuestion').value='';
+  document.getElementById('editAIAnswer').textContent='';
+  document.getElementById('editAIAskBtn').disabled=false;
+  document.getElementById('editAIAskBtn').textContent='Ask AI';
+}
 function enterEditMode(item){
   editingId = item.id;
+  resetEditAI(item);
   const grams = item.grams || 0;
   const unit = item.servingUnit || 'g';
   const divisor = unit === 'item' ? grams : (grams/100);
@@ -2225,6 +2246,7 @@ function enterEditMode(item){
 
 function exitEditMode(){
   editingId = null;
+  resetEditAI(null);
   document.getElementById('formEyebrow').textContent = 'Log food';
   document.getElementById('addBtn').textContent = 'Add to log';
   document.getElementById('cancelEditBtn').style.display = 'none';
@@ -2238,6 +2260,51 @@ function exitEditMode(){
   document.getElementById('fSalt').value = '';
   setEntryUnit('g');
 }
+
+function editAIFormSnapshot(){
+  return JSON.stringify([entryUnit,...['fName','fGrams','fCal','fProtein','fCarbs','fFat','fFiber','fSalt'].map(id=>document.getElementById(id).value)]);
+}
+document.getElementById('editAIAskBtn').addEventListener('click',async()=>{
+  const question=document.getElementById('editAIQuestion').value.trim();
+  const original=currentEntries.find(e=>e.id===editingId);
+  const button=document.getElementById('editAIAskBtn'),answer=document.getElementById('editAIAnswer');
+  if(!original||button.disabled)return;
+  if(!question){showToast('Type a question or correction first');return;}
+  if(!requireAIKey())return;
+  const name=document.getElementById('fName').value.trim();
+  if(!name){showToast('Enter the food name first');return;}
+  if(name!==original.name)editAIWeight=null;
+  const fingerprint=editAIFormSnapshot(),version=++editAIRequestVersion,id=editingId,date=currentDate;
+  const amount=parseLocaleNumber(document.getElementById('fGrams').value),totalOnly=!(amount>0);
+  // Legacy amount-less entries contain totals, never per-100g values. Represent
+  // them as one whole portion when asking AI to avoid multiplying totals twice.
+  const unit=totalOnly?'item':entryUnit;
+  const snapshot={name,unit,productContext:name===original.name?original.productContext||null:null};
+  const fields=[['calories','fCal'],['protein','fProtein'],['carbs','fCarbs'],['fat','fFat'],['fiber','fFiber'],['salt','fSalt']];
+  for(const [field,input] of fields)snapshot[field+'_'+(unit==='item'?'per_item':'per_100g')]=parseLocaleNumber(document.getElementById(input).value);
+  button.disabled=true;button.textContent='Asking AI…';answer.textContent='';
+  try{
+    const reply=await requestItemQuestion(question,snapshot,totalOnly?1:amount,editAINotes.slice(),unit,editAIWeight,null);
+    if(version!==editAIRequestVersion||id!==editingId||date!==currentDate||!currentEntries.some(e=>e.id===id))return;
+    if(fingerprint!==editAIFormSnapshot()){answer.textContent='Your inputs changed while AI was working. Ask again to use the latest values.';return;}
+    if(totalOnly&&(reply.nutrition||reply.grams!==null||reply.quantity!==null)){
+      setEntryUnit('item');document.getElementById('fGrams').value='1';
+    }
+    if(reply.nutrition){
+      document.getElementById('fName').value=reply.nutrition.name;
+      for(const field of SCAN_NUTRIENTS)document.getElementById(fields.find(([key])=>key===field.key)[1]).value=formatScanValue(reply.nutrition[field[unit]]);
+    }
+    if(unit==='g'&&reply.grams!==null)document.getElementById('fGrams').value=formatScanValue(reply.grams);
+    if(unit==='item'){
+      if(reply.quantity!==null)document.getElementById('fGrams').value=formatScanValue(reply.quantity);
+      if(reply.grams!==null)editAIWeight=reply.grams;
+    }
+    editAINotes.push(question);
+    answer.textContent=reply.answer+(reply.nutrition||reply.grams!==null||reply.quantity!==null?' Review the draft and tap Save changes to apply it.':'');
+    updateServingPreview();
+  }catch(error){if(version===editAIRequestVersion&&id===editingId&&date===currentDate)showErrorModal(error.message||String(error),'Ask AI failed');}
+  finally{if(version===editAIRequestVersion){button.disabled=false;button.textContent='Ask AI';}}
+});
 
 function escapeHtml(str){
   const div = document.createElement('div');
@@ -2437,6 +2504,9 @@ document.getElementById('addFoodForm').addEventListener('submit', function(e){
       if(idx !== -1){
         currentEntries[idx] = {
           ...currentEntries[idx],
+          aiNotes:editAINotes.slice(-10),
+          itemWeightG:editAIWeight||undefined,
+          productContext:name===currentEntries[idx].name?currentEntries[idx].productContext:null,
           name,
           grams: amount,
           ...per100g,
@@ -4988,6 +5058,7 @@ document.getElementById('multiPhotoUseBtn').addEventListener('click', ()=>{
     ? names.slice(0,3).join(', ') + ' + ' + (names.length - 3) + ' more'
     : names.join(', ');
   const entry = {id:newItemId(),name,grams:amount,servingUnit:useItems ? 'item' : 'g'};
+  if(multiPhotoItems.length===1){const source=multiPhotoItems[0];entry.productContext=source.productContext||null;entry.aiNotes=(source.notes||[]).slice(-10);if(scanWeight(source)>0)entry.itemWeightG=scanWeight(source);}
   // Save directly without changing an unfinished manual entry or an item being edited.
   // Keep precise per-unit nutrition; round only the displayed/saved serving totals.
   for(const field of SCAN_NUTRIENTS){

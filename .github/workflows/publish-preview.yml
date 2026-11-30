@@ -1,4 +1,4 @@
-name: Improve photo portions and weight questions
+name: Add Ask AI to logged-food edits
 
 on:
   push:
@@ -134,19 +134,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-photo-portions-debug.apk
-          sha256sum daily-intake-photo-portions-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-edit-ask-ai-debug.apk
+          sha256sum daily-intake-edit-ask-ai-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          First-photo analysis now automatically prefills approximate grams for visible individual foods as well as prepared meals, with an AI-estimated label and editable amount. Different views do not duplicate portions. Sealed packages without a clear serving amount stay unweighed instead of assuming the whole package was eaten.
+          Adds a question box and Ask AI button to the food form when editing an existing log entry with the pencil button. Uses the selected Gemini/OpenAI provider, current draft nutrition/amount and the user's correction. Suggestions populate the editable form; Save changes updates the same entry and Cancel leaves the stored entry unchanged.
 
-          Barcode scans now retain serving text, brand, package quantity and available net-weight metadata from the existing Open Food Facts lookup. Explicit label grams and piece counts can establish a per-piece weight, kept separate from multi-piece serving and whole-package weights. This context reaches both Ask AI and inline re-analysis.
+          Late responses are ignored after canceling, changing dates/items, deleting the item or changing draft inputs while AI is working. Per-item quantities remain separate from gram weights. Older entries with no serving amount are treated as one whole portion rather than incorrectly interpreting their totals as per100g values.
 
-          Weight prompts prioritize user measurements and readable labels, distinguish exact product variants, explain label arithmetic, preserve nutrition for weight-only questions, and request missing label details rather than confidently inventing precise branded-piece weights. Visual estimates remain uncertain; no live web search or product-specific hardcoded weight was added.
+          Single scanned items now retain compact product/serving context and correction notes for later pencil edits. Original scan photos are not persisted; the editor explains that it uses food values and the message. No new external API or dependency.
 
-          All 93 automated tests passed. Browser checks with mocked OpenAI replies verified automatic individual-portion prefill, estimate labels, serving/package context reaching both question flows and application of a reviewed amount. No paid live AI request was made; real-world estimation accuracy remains approximate. Includes previous improvements and retains the update signing key.
+          All 93 existing automated tests passed. Browser checks with mocked replies verified edit-only visibility, draft review, same-ID save without duplicates, cancel, input/date race guards, per-item calculations and legacy totals. Retains all previous improvements and the update signing key.
           NOTES
-          if gh release view photo-portions-preview-2026-11-29 >/dev/null 2>&1; then
-            gh release upload photo-portions-preview-2026-11-29 daily-intake-photo-portions-debug.apk SHA256SUMS --clobber
+          if gh release view edit-ask-ai-preview-2026-11-30 >/dev/null 2>&1; then
+            gh release upload edit-ask-ai-preview-2026-11-30 daily-intake-edit-ask-ai-debug.apk SHA256SUMS --clobber
           else
-            gh release create photo-portions-preview-2026-11-29 daily-intake-photo-portions-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Automatic photo portions and better weight context' --notes-file release-notes.md --prerelease --latest=false
+            gh release create edit-ask-ai-preview-2026-11-30 daily-intake-edit-ask-ai-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Ask AI while editing a logged food' --notes-file release-notes.md --prerelease --latest=false
           fi
