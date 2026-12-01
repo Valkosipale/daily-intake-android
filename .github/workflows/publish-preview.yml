@@ -1,4 +1,4 @@
-name: Handle Back from food editing
+name: Align the estimated daily burn row
 
 on:
   push:
@@ -134,15 +134,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-back-navigation-debug.apk
-          sha256sum daily-intake-back-navigation-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-burn-layout-debug.apk
+          sha256sum daily-intake-burn-layout-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Android Back now closes the topmost dialog first, then cancels inline food editing and returns to the selected food's log row. App exit is reached only when no popup or food edit is active. Uses the normal cancel path, preserving the saved entry and invalidating pending AI replies.
+          Aligns Estimated daily burn and the yellow calorie value on the same row. Steps/projection and confidence/tap information use the full width underneath instead of wrapping in a narrow right column. Keeps the existing colors, typography, step count and clickable detail panel.
 
-          All 95 automated tests passed, including new navigation checks. A browser test with mocked Android App events verified nested popup order, edit cancellation, return to the log, original data preservation, stale AI protection and exit only from the main screen. Includes all previous features and retains the update signing key.
+          Browser layout checks passed at 320px, 390px and 582px for aligned label/value, full-width details, no horizontal overflow or overlap, recorded/missing step states and opening Body stats. Includes all previous features and retains the update signing key.
           NOTES
-          if gh release view back-navigation-preview-2026-11-30 >/dev/null 2>&1; then
-            gh release upload back-navigation-preview-2026-11-30 daily-intake-back-navigation-debug.apk SHA256SUMS --clobber
+          if gh release view burn-layout-preview-2026-12-01 >/dev/null 2>&1; then
+            gh release upload burn-layout-preview-2026-12-01 daily-intake-burn-layout-debug.apk SHA256SUMS --clobber
           else
-            gh release create back-navigation-preview-2026-11-30 daily-intake-back-navigation-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Back returns from editing before exiting' --notes-file release-notes.md --prerelease --latest=false
+            gh release create burn-layout-preview-2026-12-01 daily-intake-burn-layout-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Aligned daily burn and compact TDEE details' --notes-file release-notes.md --prerelease --latest=false
           fi

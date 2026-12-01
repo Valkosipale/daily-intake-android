@@ -379,28 +379,25 @@ body{
   line-height:1.2;
 }
 
-.facts-row.tdee-row{cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:baseline;}
+.facts-row.tdee-row{cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:5px;align-items:baseline;}
 .tdee-row > .value{text-align:right;}
 .tdee-row:hover{background:var(--hair);}
-.tdee-row .tdee-hint{
-  display:block;
-  font-family:'Space Mono',monospace;
-  font-size:10px;
-  font-weight:400;
-  color:var(--ink-soft);
-  margin:0;
-  line-height:1.4;
-}
 .tdee-sub{
+  grid-column:1 / -1;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:3px 12px;
   font-family:'Space Mono',monospace;
   font-size:10px;
   color:var(--ink-soft);
   margin:0;
   line-height:1.4;
-  text-align:right;
+  text-align:left;
   min-width:0;
   overflow-wrap:anywhere;
 }
+.tdee-sub > span{min-width:0;}
 .body-box{ max-width:440px; max-height:90vh; overflow-y:auto; }
 .body-note{
   font-size:11px;
@@ -1387,9 +1384,8 @@ body{
     </div>
 
     <div class="facts-row tdee-row" id="tdeeRow" role="button" tabindex="0" aria-label="TDEE, tap to edit body stats">
-      <div class="label">TDEE</div>
+      <div class="label">Estimated daily burn</div>
       <div class="value" id="tdeeValue">—</div>
-      <div class="tdee-hint">estimated daily burn</div>
       <div class="tdee-sub" id="tdeeSub">tap to add your body stats</div>
     </div>
 
@@ -3597,7 +3593,11 @@ function updateTdeeDisplay(){
   valueEl.textContent=t.total.toLocaleString();
   const recordedSteps=effectiveSteps(currentDate);
   const stepText=recordedSteps?recordedSteps.steps.toLocaleString()+' steps':'No steps recorded';
-  subEl.textContent=stepText+' · '+(t.projected?'full-day projection':t.saved?'preserved historical estimate':'recalculated estimate')+' · '+tdeeContext.observation.confidence+' adaptive confidence'+(tdeeContext.state.calibration.warning?' · calibration needs review':'')+' · tap for details';
+  const activity=document.createElement('span'),confidence=document.createElement('span');
+  activity.textContent=stepText+' · '+(t.projected?'full-day projection':t.saved?'preserved historical estimate':'recalculated estimate');
+  confidence.textContent=tdeeContext.observation.confidence+' confidence · tap for details';
+  subEl.replaceChildren(activity,confidence);
+  if(tdeeContext.state.calibration.warning){const warning=document.createElement('span');warning.textContent='Calibration needs review';subEl.appendChild(warning);}
   refreshCompletedTdeeActivity();
 }
 
