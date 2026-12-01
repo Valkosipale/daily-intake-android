@@ -1,4 +1,4 @@
-name: Simplify daily burn wording
+name: Clarify added step and gym calories
 
 on:
   push:
@@ -134,15 +134,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-clear-burn-debug.apk
-          sha256sum daily-intake-clear-burn-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-extra-burn-debug.apk
+          sha256sum daily-intake-extra-burn-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Removes full-day projection from the main Estimated daily burn row. The compact main row shows steps and confidence; the full-day explanation remains in the detailed TDEE panel. Historical estimate labels stay distinguishable.
+          The TDEE breakdown now labels step and gym energy as Extra burn and shows explicit positive signs, for example +58 kcal. A short note explains that these add to the baseline, which already includes resting burn and ordinary movement including the first 2000 steps.
 
-          Browser checks verify the main row omits the phrase, steps remain visible, the detailed panel retains the explanation and phone layouts fit without overflow. Includes all previous features, saved progress and the update signing key.
+          Browser checks verify positive signs for activity calories, zero values, the existing signed calibration adjustment and narrow-screen layout. Calculation formulas and saved records are retained. Includes all previous features and the update signing key.
           NOTES
-          if gh release view clear-burn-preview-2026-12-01 >/dev/null 2>&1; then
-            gh release upload clear-burn-preview-2026-12-01 daily-intake-clear-burn-debug.apk SHA256SUMS --clobber
+          if gh release view extra-burn-preview-2026-12-01 >/dev/null 2>&1; then
+            gh release upload extra-burn-preview-2026-12-01 daily-intake-extra-burn-debug.apk SHA256SUMS --clobber
           else
-            gh release create clear-burn-preview-2026-12-01 daily-intake-clear-burn-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Clearer daily burn wording' --notes-file release-notes.md --prerelease --latest=false
+            gh release create extra-burn-preview-2026-12-01 daily-intake-extra-burn-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Clear positive step and gym burn' --notes-file release-notes.md --prerelease --latest=false
           fi
