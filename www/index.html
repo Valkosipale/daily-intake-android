@@ -424,6 +424,7 @@ body{
 }
 .tdee-detail-row{display:flex;justify-content:space-between;gap:12px;text-align:left;padding:5px 0;border-bottom:1px solid var(--hair);}
 .tdee-balance-value{color:var(--ink);}
+.body-tdee .tdee-balance{margin:6px 0 12px;}
 .tdee-calculation{margin-top:12px;padding-top:8px;border-top:1px solid var(--hair);text-align:left;}
 .tdee-calculation summary{cursor:pointer;color:var(--ink);}
 .tdee-detail-row strong{text-align:right;font-weight:400;color:var(--ink);flex-shrink:0;max-width:50%;}
@@ -3472,8 +3473,7 @@ function tdeeBreakdown(t,observation){
   const calibration=[['Adaptive confidence'+(t.saved?' (current model)':''),o.confidence],['Average daily calorie intake',o.averageIntake===null||o.averageIntake===undefined?'Not enough data':kcal(o.averageIntake)],['Weekly weight trend',o.weeklyTrend===null||o.weeklyTrend===undefined?'Not enough data':(o.weeklyTrend>0?'+':'')+o.weeklyTrend.toFixed(2)+' kg/week'],['Days used for calibration',String(o.days||0)]];
   const technical=[['Basal metabolic rate (BMR)',kcal(t.bmr)],['Baseline formula',kcal(t.bmr)+' × 1.20'],['Uncalibrated estimated TDEE',kcal(t.estimatedTDEE)]];
   const history=t.saved?renderRows([['Preserved '+t.saved.source,kcal(t.saved.total)],['Recalculated daily burn',kcal(t.recalculated)]]):'';
-  return renderRows(energy)+
-    '<p class="body-note">Baseline + extra steps + gym + adaptive adjustment = estimated daily burn.</p>'+history+
+  return renderRows(energy)+history+
     renderRows(calibration)+
     `<p class="body-note">${escapeHtml(o.reason||'Adaptive TDEE is automatically calibrated from long-term calorie intake and weight trends.')}</p>`+
     (t.stepsRecorded===false?'<p class="body-note">No step record: step expenditure is shown as zero, so this daily estimate may be incomplete.</p>':'')+
@@ -3823,10 +3823,10 @@ function updateBodyPreview(){
   const displayed=saved?saved.total:t.total;
   const title=currentDate>=todayStr()?'Estimated daily burn':saved?'Preserved historical daily burn':'Recalculated daily burn';
   const calculationOpen=el.querySelector('.tdee-calculation')?.open;
-  el.innerHTML=escapeHtml(title)+`<span class="big">${displayed.toLocaleString()} kcal</span>`+(saved?'<p class="body-note">Saved historical value. The breakdown below shows a recalculated estimate.</p>':'')+tdeeBreakdown(t,tdeeContext?.observation);
-  if(calculationOpen)el.querySelector('.tdee-calculation').open=true;
   const intake=getDayTotalsFromStorage(currentDate);
-  if(intake.count||intake.fasting)el.innerHTML+=`<p class="body-note">${currentDate>=todayStr()?'Projected balance (intake so far)':'Estimated balance'}: <span class="tdee-balance-value">${Math.round(Math.abs(displayed-intake.cal)).toLocaleString()} kcal</span> ${displayed>=intake.cal?'below':'above'} TDEE.</p>`;
+  const balance=intake.count||intake.fasting?`<p class="body-note tdee-balance">${currentDate>=todayStr()?'Projected balance (intake so far)':'Estimated balance'}: <span class="tdee-balance-value">${Math.round(Math.abs(displayed-intake.cal)).toLocaleString()} kcal</span> ${displayed>=intake.cal?'below':'above'} TDEE.</p>`:'';
+  el.innerHTML=escapeHtml(title)+`<span class="big">${displayed.toLocaleString()} kcal</span>`+balance+(saved?'<p class="body-note">Saved historical value. The breakdown below shows a recalculated estimate.</p>':'')+tdeeBreakdown(t,tdeeContext?.observation);
+  if(calculationOpen)el.querySelector('.tdee-calculation').open=true;
 
 }
 
