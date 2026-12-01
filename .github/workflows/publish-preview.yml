@@ -1,4 +1,4 @@
-name: Clarify added step and gym calories
+name: Simplify the TDEE detail breakdown
 
 on:
   push:
@@ -134,15 +134,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-extra-burn-debug.apk
-          sha256sum daily-intake-extra-burn-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-simple-tdee-debug.apk
+          sha256sum daily-intake-simple-tdee-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          The TDEE breakdown now labels step and gym energy as Extra burn and shows explicit positive signs, for example +58 kcal. A short note explains that these add to the baseline, which already includes resting burn and ordinary movement including the first 2000 steps.
+          Simplifies the TDEE detail panel to Baseline daily burn, extra steps, gym and adaptive adjustment, with the daily total prominent above and confidence/calibration information below. A short equation explains how the components add up.
 
-          Browser checks verify positive signs for activity calories, zero values, the existing signed calibration adjustment and narrow-screen layout. Calculation formulas and saved records are retained. Includes all previous features and the update signing key.
+          Moves BMR, the baseline multiplier and the uncalibrated estimate into a collapsed How it's calculated section. Its explanation clarifies that BMR is already included in the baseline and must not be added again. The section retains the user's expanded state while editing inputs. Saved historical values remain distinguished from recalculations.
+
+          All 95 automated tests passed. Browser checks at 320px and 390px verified totals, positive activity values, visible calibration information, collapsed BMR/formula, expand/collapse behavior, retained expansion during input changes and no horizontal overflow. Includes all previous features, saved progress and the update signing key.
           NOTES
-          if gh release view extra-burn-preview-2026-12-01 >/dev/null 2>&1; then
-            gh release upload extra-burn-preview-2026-12-01 daily-intake-extra-burn-debug.apk SHA256SUMS --clobber
+          if gh release view simple-tdee-preview-2026-12-01 >/dev/null 2>&1; then
+            gh release upload simple-tdee-preview-2026-12-01 daily-intake-simple-tdee-debug.apk SHA256SUMS --clobber
           else
-            gh release create extra-burn-preview-2026-12-01 daily-intake-extra-burn-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Clear positive step and gym burn' --notes-file release-notes.md --prerelease --latest=false
+            gh release create simple-tdee-preview-2026-12-01 daily-intake-simple-tdee-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Simpler daily burn breakdown with optional formula details' --notes-file release-notes.md --prerelease --latest=false
           fi

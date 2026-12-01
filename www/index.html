@@ -424,6 +424,8 @@ body{
 }
 .tdee-detail-row{display:flex;justify-content:space-between;gap:12px;text-align:left;padding:5px 0;border-bottom:1px solid var(--hair);}
 .tdee-balance-value{color:var(--ink);}
+.tdee-calculation{margin-top:12px;padding-top:8px;border-top:1px solid var(--hair);text-align:left;}
+.tdee-calculation summary{cursor:pointer;color:var(--ink);}
 .tdee-detail-row strong{text-align:right;font-weight:400;color:var(--ink);flex-shrink:0;max-width:50%;}
 .body-tdee .big{
   font-family:'Archivo Black',sans-serif;
@@ -3465,13 +3467,19 @@ function tdeeDateLabel(date){
 function tdeeBreakdown(t,observation){
   const o=observation||{confidence:'Low',days:0};
   const kcal=n=>Math.round(n).toLocaleString()+' kcal';
-  const rows=[['Basal metabolic rate',kcal(t.bmr)],['Baseline expenditure (BMR × 1.20)',kcal(t.baseline)],['Extra burn from steps (>2,000)','+'+kcal(t.stepCalories)],['Extra burn from gym (net)','+'+kcal(t.gymCalories)],['Uncalibrated estimated TDEE',kcal(t.estimatedTDEE)],['Adaptive correction',(t.calibrationOffset>=0?'+':'−')+kcal(Math.abs(t.calibrationOffset))],['Adaptive confidence'+(t.saved?' (current model)':''),o.confidence],['Average daily calorie intake',o.averageIntake===null||o.averageIntake===undefined?'Not enough data':kcal(o.averageIntake)],['Weekly weight trend',o.weeklyTrend===null||o.weeklyTrend===undefined?'Not enough data':(o.weeklyTrend>0?'+':'')+o.weeklyTrend.toFixed(2)+' kg/week'],['Days used for calibration',String(o.days||0)]];
-  if(t.saved)rows.push(['Preserved '+t.saved.source,kcal(t.saved.total)],['Recalculated personalized estimate',kcal(t.recalculated)]);
-  return rows.map(([label,value])=>`<div class="tdee-detail-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join('')+
-    '<p class="body-note">Extra step and gym calories add to your baseline daily burn. Resting burn and ordinary movement, including the first 2,000 steps, are already included in the baseline.</p>'+
+  const renderRows=rows=>rows.map(([label,value])=>`<div class="tdee-detail-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join('');
+  const energy=[['Baseline daily burn',kcal(t.baseline)],['Extra burn from steps (>2,000)','+'+kcal(t.stepCalories)],['Extra burn from gym (net)','+'+kcal(t.gymCalories)],['Adaptive adjustment',(t.calibrationOffset>=0?'+':'−')+kcal(Math.abs(t.calibrationOffset))]];
+  const calibration=[['Adaptive confidence'+(t.saved?' (current model)':''),o.confidence],['Average daily calorie intake',o.averageIntake===null||o.averageIntake===undefined?'Not enough data':kcal(o.averageIntake)],['Weekly weight trend',o.weeklyTrend===null||o.weeklyTrend===undefined?'Not enough data':(o.weeklyTrend>0?'+':'')+o.weeklyTrend.toFixed(2)+' kg/week'],['Days used for calibration',String(o.days||0)]];
+  const technical=[['Basal metabolic rate (BMR)',kcal(t.bmr)],['Baseline formula',kcal(t.bmr)+' × 1.20'],['Uncalibrated estimated TDEE',kcal(t.estimatedTDEE)]];
+  const history=t.saved?renderRows([['Preserved '+t.saved.source,kcal(t.saved.total)],['Recalculated daily burn',kcal(t.recalculated)]]):'';
+  return renderRows(energy)+
+    '<p class="body-note">Baseline + extra steps + gym + adaptive adjustment = estimated daily burn.</p>'+history+
+    renderRows(calibration)+
     `<p class="body-note">${escapeHtml(o.reason||'Adaptive TDEE is automatically calibrated from long-term calorie intake and weight trends.')}</p>`+
     (t.stepsRecorded===false?'<p class="body-note">No step record: step expenditure is shown as zero, so this daily estimate may be incomplete.</p>':'')+
-    (o.start?`<p class="body-note">Observation: ${formatDateShort(o.start)} – ${formatDateShort(shiftDate(o.endExclusive,-1))}; weights through ${formatDateShort(o.endExclusive)}. Current unfinished day excluded.</p>`:'');
+    (o.start?`<p class="body-note">Observation: ${formatDateShort(o.start)} – ${formatDateShort(shiftDate(o.endExclusive,-1))}; weights through ${formatDateShort(o.endExclusive)}. Current unfinished day excluded.</p>`:'')+
+    '<details class="tdee-calculation"><summary>How it’s calculated</summary>'+renderRows(technical)+
+    '<p class="body-note">BMR estimates energy used at complete rest. Baseline daily burn is BMR × 1.20 and already includes resting burn, ordinary movement and approximate digestion. Do not add BMR again. Only steps above 2,000 and net gym exercise add extra burn. Adaptive calibration may add or subtract calories. The daily total estimates a whole day, not just calories burned so far.</p></details>';
 }
 // Query only previously observed days, using local Health Connect, to replace
 // partial phone step totals with a completed-day reading. No external service.
@@ -3813,8 +3821,10 @@ function updateBodyPreview(){
   const saved=personalizedTdee(currentDate)?.saved;
   if(saved)t={...t,saved,recalculated:t.total};
   const displayed=saved?saved.total:t.total;
-  const title=currentDate>=todayStr()?'Personalized TDEE · full-day projection':saved?'Preserved historical TDEE':'Personalized TDEE · recalculated';
-  el.innerHTML=escapeHtml(title)+`<span class="big">${displayed.toLocaleString()} kcal</span>`+tdeeBreakdown(t,tdeeContext?.observation);
+  const title=currentDate>=todayStr()?'Estimated daily burn':saved?'Preserved historical daily burn':'Recalculated daily burn';
+  const calculationOpen=el.querySelector('.tdee-calculation')?.open;
+  el.innerHTML=escapeHtml(title)+`<span class="big">${displayed.toLocaleString()} kcal</span>`+(saved?'<p class="body-note">Saved historical value. The breakdown below shows a recalculated estimate.</p>':'')+tdeeBreakdown(t,tdeeContext?.observation);
+  if(calculationOpen)el.querySelector('.tdee-calculation').open=true;
   const intake=getDayTotalsFromStorage(currentDate);
   if(intake.count||intake.fasting)el.innerHTML+=`<p class="body-note">${currentDate>=todayStr()?'Projected balance (intake so far)':'Estimated balance'}: <span class="tdee-balance-value">${Math.round(Math.abs(displayed-intake.cal)).toLocaleString()} kcal</span> ${displayed>=intake.cal?'below':'above'} TDEE.</p>`;
 
