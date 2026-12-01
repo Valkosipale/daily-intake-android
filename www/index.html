@@ -3594,7 +3594,7 @@ function updateTdeeDisplay(){
   const recordedSteps=effectiveSteps(currentDate);
   const stepText=recordedSteps?recordedSteps.steps.toLocaleString()+' steps':'No steps recorded';
   const activity=document.createElement('span'),confidence=document.createElement('span');
-  activity.textContent=stepText+' · '+(t.projected?'full-day projection':t.saved?'preserved historical estimate':'recalculated estimate');
+  activity.textContent=stepText+(t.projected?'':' · '+(t.saved?'preserved historical estimate':'recalculated estimate'));
   confidence.textContent=tdeeContext.observation.confidence+' confidence · tap for details';
   subEl.replaceChildren(activity,confidence);
   if(tdeeContext.state.calibration.warning){const warning=document.createElement('span');warning.textContent='Calibration needs review';subEl.appendChild(warning);}

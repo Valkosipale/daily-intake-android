@@ -1,4 +1,4 @@
-name: Align the estimated daily burn row
+name: Simplify daily burn wording
 
 on:
   push:
@@ -134,15 +134,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-burn-layout-debug.apk
-          sha256sum daily-intake-burn-layout-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-clear-burn-debug.apk
+          sha256sum daily-intake-clear-burn-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Aligns Estimated daily burn and the yellow calorie value on the same row. Steps/projection and confidence/tap information use the full width underneath instead of wrapping in a narrow right column. Keeps the existing colors, typography, step count and clickable detail panel.
+          Removes full-day projection from the main Estimated daily burn row. The compact main row shows steps and confidence; the full-day explanation remains in the detailed TDEE panel. Historical estimate labels stay distinguishable.
 
-          Browser layout checks passed at 320px, 390px and 582px for aligned label/value, full-width details, no horizontal overflow or overlap, recorded/missing step states and opening Body stats. Includes all previous features and retains the update signing key.
+          Browser checks verify the main row omits the phrase, steps remain visible, the detailed panel retains the explanation and phone layouts fit without overflow. Includes all previous features, saved progress and the update signing key.
           NOTES
-          if gh release view burn-layout-preview-2026-12-01 >/dev/null 2>&1; then
-            gh release upload burn-layout-preview-2026-12-01 daily-intake-burn-layout-debug.apk SHA256SUMS --clobber
+          if gh release view clear-burn-preview-2026-12-01 >/dev/null 2>&1; then
+            gh release upload clear-burn-preview-2026-12-01 daily-intake-clear-burn-debug.apk SHA256SUMS --clobber
           else
-            gh release create burn-layout-preview-2026-12-01 daily-intake-burn-layout-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Aligned daily burn and compact TDEE details' --notes-file release-notes.md --prerelease --latest=false
+            gh release create clear-burn-preview-2026-12-01 daily-intake-clear-burn-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Clearer daily burn wording' --notes-file release-notes.md --prerelease --latest=false
           fi
