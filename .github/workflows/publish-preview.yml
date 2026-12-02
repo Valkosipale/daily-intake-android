@@ -1,4 +1,4 @@
-name: Show barcode status inside Scan food
+name: Database-only barcode scanning
 
 on:
   push:
@@ -134,15 +134,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-scan-status-debug.apk
-          sha256sum daily-intake-scan-status-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-barcode-only-debug.apk
+          sha256sum daily-intake-barcode-only-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Barcode not found appears as an inline status inside the active Scan food dialog rather than as a toast behind it. The message remains visible until another barcode lookup or a new scan session. No AI offer or request is added. Existing food records and update signing retained.
+          Barcode scanning is database-only: the portion chooser hides and guards the AI estimate action, and the barcode caller refuses estimate fallback. Missing records show Barcode not found inside Scan food; found records with unusable nutrition show a distinct unavailable-data message. Photo and Ask AI retain their separate estimate flows. Existing local entries are preserved rather than rewritten.
 
-          Automated tests passed. Browser checks verified active-dialog placement, visibility, no AI request/item for missing barcodes, and reset on next lookup or reopening.
+          Automated tests passed. Full-flow browser checks verified the After Eight8.3g piece defaults to grams with no AI call, barcode chooser has no AI button and ignores programmatic fallback activation, cancellation and missing-record status add no food or request, and separate non-barcode choosers restore AI options. APK retains update signing.
           NOTES
-          if gh release view scan-status-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload scan-status-preview-2026-12-02 daily-intake-scan-status-debug.apk SHA256SUMS --clobber
+          if gh release view barcode-only-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload barcode-only-preview-2026-12-02 daily-intake-barcode-only-debug.apk SHA256SUMS --clobber
           else
-            gh release create scan-status-preview-2026-12-02 daily-intake-scan-status-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Show barcode status inside Scan food' --notes-file release-notes.md --prerelease --latest=false
+            gh release create barcode-only-preview-2026-12-02 daily-intake-barcode-only-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Database-only barcode scanning' --notes-file release-notes.md --prerelease --latest=false
           fi

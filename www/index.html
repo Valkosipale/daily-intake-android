@@ -4661,7 +4661,7 @@ function itemFromEstimate(result){
   };
 }
 
-async function chooseLabelPortion(product,session,photoMode=false,forceChoice=false,backToProducts=false){
+async function chooseLabelPortion(product,session,photoMode=false,forceChoice=false,backToProducts=false,barcodeOnly=false){
   const portions=PackagedFood.options(product);
   if(!portions.length){
     const draft=itemFromEstimate(mapOffProduct(product,product.code));
@@ -4672,9 +4672,10 @@ async function chooseLabelPortion(product,session,photoMode=false,forceChoice=fa
   let portion=portions[0];
   if(portions.length>1||forceChoice){
     const list=PackagedFood.candidates([product]).map(row=>({...row,name:PackagedFood.portionName(row.portion)}));
-    const selected=await chooseRestaurantMatch(list,'packaged','Choose what ONE item means: a whole packet, a piece or a label serving.',()=>scanPhotoSessionActive(session),photoMode?'Use photo estimate':'Use AI estimate',{title:'Choose portion',description:(product.product_name||'Product')+' — choose how much counts as one item.',cancelLabel:backToProducts?'Back':'Cancel'});
+    const selected=await chooseRestaurantMatch(list,'packaged','Choose what ONE item means: a whole packet, a piece or a label serving.',()=>scanPhotoSessionActive(session),photoMode?'Use photo estimate':'Use AI estimate',{title:'Choose portion',description:(product.product_name||'Product')+' — choose how much counts as one item.',cancelLabel:backToProducts?'Back':'Cancel',allowEstimate:!barcodeOnly});
     if(!selected)return null;
     if(selected.estimate){
+      if(barcodeOnly)return null;
       if(photoMode)return {useAI:true};
       if(!requireAIKey())return null;
       const estimate=await estimateTextFood(product.product_name||product.brands||'packaged food');
@@ -4728,7 +4729,7 @@ async function addBarcodeToMulti(rawCode){
   if(result.notFound){setScanStatus('Barcode not found');return false;}
   const index=multiPhotoItems.length;
   let fields;
-  try{fields=await chooseLabelPortion(result.labelProduct,session);}catch(error){showErrorModal(error.message,'Product portion unavailable');return false;}
+  try{fields=await chooseLabelPortion(result.labelProduct,session,false,false,false,true);}catch(error){if(scanPhotoSessionActive(session))setScanStatus('Barcode found, but usable nutrition data is unavailable.');return false;}
   if(!fields||!scanPhotoSessionActive(session))return false;
   addItem({...fields,source:fields.source||'barcode',query:result.name,barcode:code});
   revealScanItem(index);
@@ -4767,11 +4768,12 @@ function chooseRestaurantMatch(items,chain,message,isActive=()=>true,estimateLab
   closeRestaurantChoice();
   // An empty source result has nothing to choose: continue through the existing estimate path.
   // Do not trigger this while filtering a nonempty list or after cancellation.
-  if(!items.length)return Promise.resolve({estimate:true});
+  if(!items.length)return Promise.resolve(presentation.allowEstimate===false?null:{estimate:true});
   return new Promise(resolve=>{
-    const pending={items,resolve,limit:8};restaurantChoice=pending;
+    const pending={items,resolve,limit:8,allowEstimate:presentation.allowEstimate!==false};restaurantChoice=pending;
     document.getElementById('restaurantMatchCancelBtn').textContent=presentation.cancelLabel||'Cancel';
     document.getElementById('restaurantMatchEstimateBtn').textContent=estimateLabel;
+    document.getElementById('restaurantMatchEstimateBtn').hidden=presentation.allowEstimate===false;
     document.getElementById('restaurantMatchTitle').textContent=presentation.title||(chain==='packaged'?'Choose product and portion':'Choose official menu item');
     document.getElementById('restaurantMatchSearch').value='';
     document.getElementById('restaurantMatchDescription').textContent=presentation.description??((message||'Choose the exact Finnish product and size.')+(chain==='packaged'?' Open Food Facts is crowd-sourced label data. Match the size and variant to your package.':chain==='subway'?' Subway values are reference recipes. Most subs are 15 cm; sauces, extra cheese and custom changes may differ.':' Standard recipe values; custom changes may differ.'));
@@ -4781,7 +4783,7 @@ function chooseRestaurantMatch(items,chain,message,isActive=()=>true,estimateLab
 }
 document.getElementById('restaurantMatchSearch').addEventListener('input',()=>{if(restaurantChoice)restaurantChoice.limit=8;renderRestaurantChoices();});
 document.getElementById('restaurantMatchCancelBtn').addEventListener('click',()=>closeRestaurantChoice());
-document.getElementById('restaurantMatchEstimateBtn').addEventListener('click',()=>closeRestaurantChoice({estimate:true}));
+document.getElementById('restaurantMatchEstimateBtn').addEventListener('click',()=>{if(restaurantChoice?.allowEstimate)closeRestaurantChoice({estimate:true});});
 document.getElementById('restaurantMatchOverlay').addEventListener('click',event=>{if(event.target.id==='restaurantMatchOverlay')closeRestaurantChoice();});
 async function lookupRestaurantFood(description,request,session){
   const direct=RestaurantFood.source(description);
