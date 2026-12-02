@@ -4,7 +4,7 @@
   const stack = [];
   const previousZIndex = new Map();
   const closeButtons = {
-    confirmOverlay:'confirmCancelBtn', multiPhotoOverlay:'multiPhotoCancelBtn',
+    barcodeNoticeOverlay:'barcodeNoticeCloseBtn', confirmOverlay:'confirmCancelBtn', multiPhotoOverlay:'multiPhotoCancelBtn',
     cameraBatchOverlay:'cameraBatchCancelBtn', photoSourceOverlay:'photoSourceCancelBtn',
     apiKeyOverlay:'apiKeyCloseBtn', photoResultOverlay:'photoResultCancelBtn',
     errorOverlay:'errorCloseBtn', copyToDayOverlay:'copyToDayCancelBtn',

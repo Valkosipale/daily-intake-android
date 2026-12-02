@@ -1553,6 +1553,13 @@ body{
   </div>
 </div>
 
+<div class="data-overlay" id="barcodeNoticeOverlay" role="alertdialog" aria-modal="true" aria-labelledby="barcodeNoticeTitle">
+  <div class="data-box">
+    <div class="data-title" id="barcodeNoticeTitle">Barcode not found</div>
+    <div class="data-actions"><button type="button" class="primary" id="barcodeNoticeCloseBtn">OK</button></div>
+  </div>
+</div>
+
 <div class="data-overlay" id="restaurantMatchOverlay">
   <div class="data-box restaurant-match-box">
     <div class="data-title" id="restaurantMatchTitle">Choose official menu item</div>
@@ -3386,7 +3393,7 @@ async function fetchOffProduct(code){
     try{ data = JSON.parse(data); }catch(e){ data = null; }
   }
 
-  if(status === 404 || (data && data.status === 0)) return null;
+  if(Number(status) === 404 || (data && data.status != null && Number(data.status) === 0)) return null;
   if(status >= 500) throw new Error('Open Food Facts is temporarily unavailable (HTTP ' + status + ').');
   if(status < 200 || status >= 300 || !data || !data.product){
     throw new Error('Unexpected response from Open Food Facts (HTTP ' + status + ').');
@@ -4707,6 +4714,8 @@ async function lookupPackagedFood(description,request,session,preloadedChoices,p
   return null;
 }
 
+document.getElementById('barcodeNoticeCloseBtn').addEventListener('click',()=>document.getElementById('barcodeNoticeOverlay').classList.remove('show'));
+
 function setScanStatus(message){
   const status=document.getElementById('scanStatus');
   status.textContent=message;
@@ -4726,7 +4735,11 @@ async function addBarcodeToMulti(rawCode){
   setScanStatus('');
   const result=await fetchBarcodeResult(code,()=>scanPhotoSessionActive(session));
   if(!result||!scanPhotoSessionActive(session)) return false;
-  if(result.notFound){setScanStatus('Barcode not found');return false;}
+  if(result.notFound){
+    setScanStatus('Barcode not found');
+    document.getElementById('barcodeNoticeOverlay').classList.add('show');
+    return false;
+  }
   const index=multiPhotoItems.length;
   let fields;
   try{fields=await chooseLabelPortion(result.labelProduct,session,false,false,false,true);}catch(error){if(scanPhotoSessionActive(session))setScanStatus('Barcode found, but usable nutrition data is unavailable.');return false;}
