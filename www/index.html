@@ -4709,7 +4709,11 @@ function renderRestaurantChoices(){
   if(!rows.length){const empty=document.createElement('p');empty.className='body-note';empty.textContent='No match. Try a shorter name or use an estimate.';list.appendChild(empty);}
 }
 function chooseRestaurantMatch(items,chain,message,isActive=()=>true,estimateLabel='Use AI estimate',presentation={}){
+  if(!isActive())return Promise.resolve(null);
   closeRestaurantChoice();
+  // An empty source result has nothing to choose: continue through the existing estimate path.
+  // Do not trigger this while filtering a nonempty list or after cancellation.
+  if(!items.length)return Promise.resolve({estimate:true});
   return new Promise(resolve=>{
     const pending={items,resolve,limit:8};restaurantChoice=pending;
     document.getElementById('restaurantMatchCancelBtn').textContent=presentation.cancelLabel||'Cancel';

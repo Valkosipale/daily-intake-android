@@ -1,4 +1,4 @@
-name: Improve shortened food names and sort all search menus
+name: Automatically estimate empty food lookups
 
 on:
   push:
@@ -134,17 +134,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-search-order-debug.apk
-          sha256sum daily-intake-search-order-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-auto-estimate-debug.apk
+          sha256sum daily-intake-auto-estimate-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Shortened names such as tripla and triplajuusto now offer matching restaurant products for confirmation instead of jumping straight to unrelated packaged products. Exact short names at one chain cannot hide matching longer names at another. Generic foods remain excluded from automatic restaurant inference. Search packaged foods remains available explicitly; cancelling adds nothing.
+          Empty successful food lookups now continue directly to an AI estimate using the selected provider/key instead of showing an empty Choose product popup and requiring another button tap. Estimates retain the existing unverified AI label and nutrition validation. Missing keys still use the existing key setup.
 
-          One shared weight sorter now covers packaged products across variants, portion choices and restaurant menus, including filtered and paginated lists. Known grams sort smallest to largest, then millilitres separately, then unknown/invalid sizes. Source weights remain structured; no mass is inferred from calories. Known weights are shown when missing from a menu label. Restaurant sources without published weights remain unknown. The Taco Bell screenshot list now orders 80,108,179,243,340,347g.
+          Nonempty product and portion choices remain interactive. Filtering an existing list to zero results does not start an AI request while typing. Cancellation prevents late fallback and cannot close a newer selector. Empty custom/reference restaurant choice lists use the same estimate path. Source/network errors keep their existing error handling. Photo analysis still reuses its first estimate without another paid AI request.
 
-          All 146 automated tests passed. Browser checks verified tripla/triplajuusto confirmation and official 607 kcal import, explicit packaged-search fallback, decimal weights across variants, unknown sizes last, filtering/cancellation, six newer chain imports and existing photo-label flows. No paid AI request was made. Retains the nine restaurant sources, simplified menus, local user data, original nutrition values and update signing key. See docs/RESTAURANT-LOOKUP.md for source coverage and limitations.
+          All 149 automated tests passed. Mocked browser checks verified one selected-provider request, no empty popup, unchanged confirmed label import, empty-filter behaviour, cancellation, custom-restaurant fallback and photo regressions. No paid live AI request was made. Retains restaurant sources, weight ordering, shortened-name matching, local data and the update signing key.
           NOTES
-          if gh release view search-order-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload search-order-preview-2026-12-02 daily-intake-search-order-debug.apk SHA256SUMS --clobber
+          if gh release view auto-estimate-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload auto-estimate-preview-2026-12-02 daily-intake-auto-estimate-debug.apk SHA256SUMS --clobber
           else
-            gh release create search-order-preview-2026-12-02 daily-intake-search-order-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Shortened restaurant names and consistent weight sorting' --notes-file release-notes.md --prerelease --latest=false
+            gh release create auto-estimate-preview-2026-12-02 daily-intake-auto-estimate-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Automatic AI estimate when lookup has no matches' --notes-file release-notes.md --prerelease --latest=false
           fi
