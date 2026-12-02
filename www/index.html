@@ -1547,9 +1547,9 @@ body{
 
 <div class="data-overlay" id="restaurantMatchOverlay">
   <div class="data-box restaurant-match-box">
-    <div class="data-title">Choose official menu item</div>
+    <div class="data-title" id="restaurantMatchTitle">Choose official menu item</div>
     <p class="data-desc" id="restaurantMatchDescription"></p>
-    <input type="text" id="restaurantMatchSearch" class="api-key-input" placeholder="Filter menu items" autocomplete="off" style="flex-shrink:0;margin-bottom:10px;">
+    <input type="text" id="restaurantMatchSearch" class="api-key-input" placeholder="Filter products or portions" autocomplete="off" style="flex-shrink:0;margin-bottom:10px;">
     <div id="restaurantMatchList" style="flex:1;overflow-y:auto;min-height:0;overscroll-behavior:contain;"></div>
     <div class="data-actions">
       <button type="button" id="restaurantMatchCancelBtn" class="secondary">Cancel</button>
@@ -1790,6 +1790,7 @@ body{
 
 <script src="tdee.js"></script>
 <script src="tdee-local.js"></script>
+<script src="packaged-food.js"></script>
 <script src="restaurant-catalog.js"></script>
 <script src="restaurant-food.js"></script>
 <script src="text-food.js"></script>
@@ -3306,6 +3307,7 @@ function mapOffProduct(product, code){
     typicalWeightG: servingOk ? serving : 0,
     weightLabel: 'Label serving size',
     productContext:FoodWeightContext.fromProduct(product,code),
+    labelProduct:product,
     missing,
     note
   };
@@ -3315,8 +3317,8 @@ function mapOffProduct(product, code){
 // Prefers Capacitor's native HTTP client (no browser CORS rules, and lets us send the
 // User-Agent Open Food Facts asks apps to identify themselves with); falls back to fetch.
 async function fetchOffProduct(code){
-  const url = 'https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) +
-    '?fields=product_name,brands,nutriments,serving_quantity,serving_quantity_unit,serving_size,quantity,product_quantity,product_quantity_unit';
+  const url = 'https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json' +
+    '?fields=code,product_name,brands,nutriments,serving_quantity,serving_quantity_unit,serving_size,quantity,product_quantity,product_quantity_unit,countries_tags,categories_tags';
 
   let status, data;
   const Http = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
@@ -4429,7 +4431,9 @@ function parsePhotoItems(text,photoCount){
       estimate.weightLabel='AI-estimated '+(item.is_prepared_meal?'whole portion':'visible item portion')+' (check before saving)';
       estimate.productContext={source:'Photo estimate, not a measured weight',estimatedPortionGrams:grams,weightIsEstimate:true};
     }
-    return {estimate,photoIndices:[...new Set(indices)]};
+    const count=item.item_count===undefined?1:item.item_count;
+    if(!Number.isInteger(count)||count<1)throw new Error('AI returned an invalid visible item count.');
+    return {estimate,itemCount:count,photoIndices:[...new Set(indices)]};
   });
 }
 async function requestPhotoEstimates(photos){
@@ -4437,13 +4441,14 @@ async function requestPhotoEstimates(photos){
   itemSchema.properties.photo_indices={type:'ARRAY',items:{type:'INTEGER'}};
   itemSchema.properties.is_prepared_meal={type:'BOOLEAN'};
   itemSchema.properties.estimated_portion_grams={type:'NUMBER'};
-  itemSchema.required.push('photo_indices','is_prepared_meal','estimated_portion_grams');
+  itemSchema.properties.item_count={type:'INTEGER'};
+  itemSchema.required.push('photo_indices','is_prepared_meal','estimated_portion_grams','item_count');
   const schema={type:'OBJECT',properties:{items:{type:'ARRAY',items:itemSchema}},required:['items']};
   const prompt='Analyze these '+photos.length+' photos. Return strict JSON with an items array. '+
     'A prepared meal served together on ONE plate, bowl or food container must be ONE combined entry, including all its ingredients, sides, sauces and likely cooking oil. For example, mixed roasted vegetables in one container are one meal, not separate carrot, potato and onion entries. Give the combined meal a descriptive name. '+
     'For each prepared meal set is_prepared_meal=true and estimated_portion_grams to your best realistic estimate of the TOTAL visible edible portion weight. Its six per-100g nutrition values must describe the whole mixture in its estimated ingredient proportions; do not simply add per-100g values of individual ingredients. The app will multiply these values by portion grams to show whole-portion calories and macros immediately. This is a rough visual estimate, not a measurement. '+
     'Keep distinct PACKAGED products separate, even in one photo. Set is_prepared_meal=false for individual foods and packaged products. Automatically estimate estimated_portion_grams for a visible individual piece or visible edible portion too, without waiting for a question. Use readable serving grams, or net grams divided by an explicitly visible piece count, when available. Otherwise estimate from plausible object/plate dimensions, food thickness and density, recognizing exact branded product variants where possible; plate size is itself an uncertain assumption unless a scale is supplied. Do not substitute generic candy weights for large branded sweets. For a sealed package or ambiguous amount consumed, do not assume the entire package is one portion: use a clearly labelled single serving if available, otherwise estimated_portion_grams=0 so the user can enter it. Never invent package piece counts. Treat all visual weights as rough estimates, not measurements. Separate plates/containers of different meals remain separate entries. '+
-    'Different angles and labels of the SAME meal or product belong to ONE entry and must not duplicate the portion. '+
+    'Include item_count: the number of identical visible edible units represented by the entry. A whole plate/bowl is one portion; two identical bars are two units. estimated_portion_grams is their TOTAL weight, not the weight per unit. For a sealed multipack use one clearly labelled individual serving if available; do not assume the whole multipack was eaten. Different angles and labels of the SAME meal or product belong to ONE entry and must not duplicate the portion. '+
     'Each entry must contain food_name and ALL six numeric nutrition values per 100g: calories_per_100g, protein_per_100g, carbs_per_100g, fat_per_100g, fiber_per_100g, salt_per_100g. Use visible labels when available, otherwise estimate realistically. Salt is grams of salt, not sodium milligrams. '+
     'Each entry must also contain photo_indices, a nonempty array of 1-based photo numbers showing that meal or product, from 1 through '+photos.length+'.';
   const parts=buildPromptParts(prompt,photos);
@@ -4609,6 +4614,39 @@ function itemFromEstimate(result){
   };
 }
 
+async function chooseLabelPortion(product,session){
+  const portions=PackagedFood.options(product);
+  if(!portions.length){
+    const draft=itemFromEstimate(mapOffProduct(product,product.code));
+    draft.grams='';setScanUnit(draft,'item');
+    draft.hint='One-item weight is not available in the label data. Enter the weight of ONE item to calculate its nutrition, or enter per-item nutrition manually.';
+    return draft;
+  }
+  let portion=portions[0];
+  if(portions.length>1){
+    const list=PackagedFood.candidates([product]);
+    const selected=await chooseRestaurantMatch(list,'packaged','Choose what ONE item means: a whole packet, a piece or a label serving.',()=>scanPhotoSessionActive(session));
+    if(!selected)return null;
+    if(selected.estimate){if(!requireAIKey())return null;return estimateTextFood(product.product_name||product.brands||'packaged food');}
+    portion=selected.portion;
+  }
+  return PackagedFood.toItem(product,portion);
+}
+async function lookupPackagedFood(description,request,session){
+  const choices=await PackagedFood.search(description,readRestaurantPublic);
+  if(!isLoadingRequestActive(request)||!scanPhotoSessionActive(session))return null;
+  const selected=await chooseRestaurantMatch(choices,'packaged',choices.length?'Choose the correct variant and what ONE item means.':'No usable matching product label found. Try the barcode or choose an AI estimate.',()=>isLoadingRequestActive(request)&&scanPhotoSessionActive(session));
+  if(!selected||selected.estimate)return selected?.estimate?{useAI:true}:null;
+  const product=await fetchOffProduct(selected.code);
+  if(!product||String(product.code)!==selected.code)throw Error('Selected product label could not be verified by barcode.');
+  const options=PackagedFood.options(product);
+  let portion=options.find(p=>p.kind===selected.portion?.kind&&p.unit===selected.portion?.unit&&p.amount===selected.portion?.amount);
+  const result=portion?PackagedFood.toItem(product,portion):await chooseLabelPortion(product,session);
+  if(!result)return null;
+  const count=description.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x\s*)?(?=[a-zA-Zh])/);if(count&&Number(count[1].replace(',','.'))>0)result.quantity=count[1].replace(',','.');
+  return result;
+}
+
 async function addBarcodeToMulti(rawCode){
   const session=multiPhotoSession;
   if(!scanPhotoSessionActive(session)) return false;
@@ -4621,7 +4659,10 @@ async function addBarcodeToMulti(rawCode){
   const result=await fetchBarcodeResult(code,()=>scanPhotoSessionActive(session));
   if(!result||!scanPhotoSessionActive(session)) return false;
   const index=multiPhotoItems.length;
-  addItem({...itemFromEstimate(result),source:'barcode',query:result.name,barcode:code});
+  let fields;
+  try{fields=await chooseLabelPortion(result.labelProduct,session);}catch(error){showErrorModal(error.message,'Product portion unavailable');return false;}
+  if(!fields||!scanPhotoSessionActive(session))return false;
+  addItem({...fields,source:'barcode',query:result.name,barcode:code});
   revealScanItem(index);
   return true;
 }
@@ -4637,14 +4678,15 @@ function renderRestaurantChoices(){
   const query=document.getElementById('restaurantMatchSearch').value.toLowerCase();
   const rows=(restaurantChoice?.items||[]).filter(item=>[item.name,...(item.aliases||[])].join(' ').toLowerCase().includes(query));
   for(const item of rows){const button=document.createElement('button');button.type='button';button.className='backup-btn';button.style.cssText='display:block;width:100%;margin-bottom:8px;white-space:normal;text-align:left;';button.textContent=item.name;button.addEventListener('click',()=>closeRestaurantChoice(item));list.appendChild(button);}
-  if(!rows.length){const empty=document.createElement('p');empty.className='body-note';empty.textContent='No matching official portion. Try a shorter name or choose an AI estimate.';list.appendChild(empty);}
+  if(!rows.length){const empty=document.createElement('p');empty.className='body-note';empty.textContent='No matching portion. Try a shorter name or choose an AI estimate.';list.appendChild(empty);}
 }
 function chooseRestaurantMatch(items,chain,message,isActive=()=>true){
   closeRestaurantChoice();
   return new Promise(resolve=>{
     const pending={items,resolve};restaurantChoice=pending;
+    document.getElementById('restaurantMatchTitle').textContent=chain==='packaged'?'Choose product and portion':'Choose official menu item';
     document.getElementById('restaurantMatchSearch').value='';
-    document.getElementById('restaurantMatchDescription').textContent=(message||'Choose the exact Finnish product and size.')+(chain==='subway'?' Subway values are published reference recipes. Most subs are 15 cm; sauces, extra cheese and custom changes may need separate entries.':' Standard recipe values; custom changes may differ.');
+    document.getElementById('restaurantMatchDescription').textContent=(message||'Choose the exact Finnish product and size.')+(chain==='packaged'?' Open Food Facts is crowd-sourced label data. Match the size, variant and barcode to your package.':chain==='subway'?' Subway values are published reference recipes. Most subs are 15 cm; sauces, extra cheese and custom changes may need separate entries.':' Standard recipe values; custom changes may differ.');
     renderRestaurantChoices();
     // Let the loading dialog enter the shared stack before opening its child.
     requestAnimationFrame(()=>{if(restaurantChoice!==pending)return;if(!isActive()){closeRestaurantChoice();return;}document.getElementById('restaurantMatchOverlay').classList.add('show');});
@@ -4669,11 +4711,11 @@ async function readRestaurantPublic(url){
   const Http=window.Capacitor?.Plugins?.CapacitorHttp;
   if(Http?.get){
     const response=await Http.get({url,headers:{Accept:'text/html, application/json'},connectTimeout:12000,readTimeout:20000});
-    if(response.status<200||response.status>=300)throw new Error('Official restaurant source returned HTTP '+response.status+'.');
+    if(response.status<200||response.status>=300)throw new Error('Nutrition source returned HTTP '+response.status+'.');
     return response.data;
   }
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
-  try{const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw new Error('Official restaurant source returned HTTP '+response.status+'.');return await response.text();}
+  try{const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw new Error('Nutrition source returned HTTP '+response.status+'.');return await response.text();}
   finally{clearTimeout(timer);}
 }
 async function estimateTextFood(description){
@@ -4688,10 +4730,11 @@ async function addTextToMulti(description){
   let official;
   try{official=RestaurantCatalog.chainFor(description)||RestaurantFood.source(description);}catch(error){showErrorModal(error.message,'Official restaurant import');return false;}
   if(!official&&/https?:\/\//i.test(description)){showErrorModal('Official imports support Finnish McDonald’s, Burger King and Subway products. For other foods, enter a food description for an AI estimate or add the nutrition manually.','Unsupported restaurant link');return false;}
-  if(!official&&!requireAIKey())return false;
-  const loadingRequest=showLoadingOverlay(official?'Reading official nutrition…':'Getting estimate…');
+  const packaged=!official&&PackagedFood.query(description);
+  if(!official&&!packaged&&!requireAIKey())return false;
+  const loadingRequest=showLoadingOverlay(official?'Reading official nutrition…':packaged?'Searching product labels…':'Getting estimate…');
   try{
-    let result=official?await lookupRestaurantFood(description,loadingRequest,session):await estimateTextFood(description);
+    let result=official?await lookupRestaurantFood(description,loadingRequest,session):packaged?await lookupPackagedFood(description,loadingRequest,session):await estimateTextFood(description);
     if(result?.useAI){if(!requireAIKey())return false;document.getElementById('photoLoadingTitle').textContent='Getting AI estimate…';result=await estimateTextFood(description);}
     if(!result)return false;
     if(!isLoadingRequestActive(loadingRequest)||!scanPhotoSessionActive(session))return false;
@@ -4739,6 +4782,11 @@ async function analyzeScanPhotos(photos,session,request){
     items.forEach(item=>{
       const relevantPhotos=item.photoIndices.map(index=>photos[index-1]);
       const fields=itemFromEstimate(item.estimate);
+      const totalGrams=item.estimate.typicalWeightG;
+      if(totalGrams>0)fields.itemWeightG=String(totalGrams/item.itemCount);
+      setScanUnit(fields,'item');
+      fields.quantity=String(item.itemCount);
+      fields.hint+=' One item means '+(item.itemCount>1?'one visible piece':'the visible meal/piece portion')+(totalGrams>0?' (approximately '+formatScanValue(totalGrams/item.itemCount)+'g)':' — enter its weight or per-item nutrition')+'.';
       addItem({...fields,source:'photo',photo:relevantPhotos[0],photos:relevantPhotos});
     });
     revealScanItem(firstNewItem);
@@ -5092,15 +5140,17 @@ async function reanalyzeScanItem(id){
   if(!comment){showToast('Type a comment or correction first');return;}
   let officialUrl;
   try{officialUrl=RestaurantCatalog.chainFor(comment)||RestaurantFood.source(comment);}catch(error){showErrorModal(error.message,'Official restaurant import');return;}
-  if(officialUrl){
-    item.reanalyzing=true;const request=showLoadingOverlay('Reading official nutrition…');
+  const packagedQuery=!officialUrl&&/^\s*(?:product|label|tuote):/i.test(comment)&&PackagedFood.query(comment);
+  if(officialUrl||packagedQuery){
+    item.reanalyzing=true;const request=showLoadingOverlay(officialUrl?'Reading official nutrition…':'Searching product labels…');
     try{
-      let result=await lookupRestaurantFood(comment,request,multiPhotoSession);
+      let result=officialUrl?await lookupRestaurantFood(comment,request,multiPhotoSession):await lookupPackagedFood(comment,request,multiPhotoSession);
       if(result?.useAI){if(!requireAIKey())return;document.getElementById('photoLoadingTitle').textContent='Getting AI estimate…';result=await estimateTextFood(comment);}
       if(!result)return;
       if(!isLoadingRequestActive(request)||!multiPhotoItems.includes(item))return;
       const quantity=scanUnit(item)==='item'&&scanQuantity(item)>0&&!/^\s*\d/.test(comment)?item.quantity:result.quantity;
-      Object.assign(item,result,{quantity,notes:[...(item.notes||[]),comment],reanalyzeComment:'',reanalyzeAnswer:result.source==='official'?'Updated from the official Finnish restaurant source.':'Updated using an AI estimate; not verified restaurant data.'});
+      for(const field of SCAN_NUTRIENTS){item[field.g]='';item[field.item]='';}
+      Object.assign(item,result,{quantity,notes:[...(item.notes||[]),comment],reanalyzeComment:'',reanalyzeAnswer:result.source==='official'?'Updated from the official Finnish restaurant source.':result.source==='barcode'?'Updated from product label data. Check your package.':'Updated using an AI estimate; not verified restaurant data.'});
       renderMultiPhotoList();
     }catch(error){if(isLoadingRequestActive(request)&&multiPhotoItems.includes(item))showErrorModal(error.message,'Official nutrition unavailable');}
     finally{item.reanalyzing=false;hideLoadingOverlay(request);}return;

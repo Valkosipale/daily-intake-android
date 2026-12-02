@@ -1,4 +1,4 @@
-name: Look up Finnish restaurant menus by name
+name: Label lookup and per-item food imports
 
 on:
   push:
@@ -134,19 +134,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-restaurant-menus-debug.apk
-          sha256sum daily-intake-restaurant-menus-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-packaged-items-debug.apk
+          sha256sum daily-intake-packaged-items-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Adds official Finnish product-name lookup for McDonald's, Burger King and Subway. Exact standard matches can import directly; ambiguous variants and sizes open a filterable menu selector. McDonald's product links and the earlier Double Cheeseburger lookup remain supported. All official imports use per-item/serving values and need no AI key or paid AI call.
+          Adds free, key-free Open Food Facts product-name search for packaged foods such as Snickers and Twix. Choose the correct product, country variant, barcode and package/serving size; the full selected barcode record is then fetched before import. Open Food Facts is crowd-sourced label data, clearly distinguished from official restaurant data and AI estimates. No-match and failed lookups do not silently become AI guesses.
 
-          McDonald's product discovery uses its live Finnish sitemap and per-product nutrition service. Burger King uses its live Finnish catalogue and product nutrition tables. Subway uses 115 reference portions from the currently linked official October 2026 Finnish nutrition PDF, with explicit recipe/size confirmation. The official document link is verified before using the reference; if it changes, old values are refused rather than silently treated as current. No runtime PDF parser or new dependency is required.
+          Selected products import as Per item, quantity 1. Published per-serving values are preferred to scaling rounded per-100g data. Multipacks explicitly distinguish a piece from the whole packet. Barcode imports use the same portion logic. Missing nutrients stay unknown/blank. Volume is not treated as gram weight. Photos default to item count and estimated weight per piece; a whole prepared plate remains one combined meal portion. AI/photo measurements remain estimates.
 
-          Official numbers describe standard/reference recipes, not exact measurements of custom orders. Subway sauces, extra cheese and 30cm/custom orders are not silently mapped to a standard 15cm reference. Users may explicitly choose Use AI estimate, which remains clearly labelled unverified. Wrong-country and unsafe-host matches are rejected. Cancellation and Android Back resolve the menu selector safely without adding late items.
+          Existing official Finnish McDonald's, Burger King and Subway imports are retained. Other restaurants may have crowd-sourced label records but are not claimed to have official integrations. Generic foods and ordinary AI correction questions retain their AI flow. Explicit label reanalysis is available with product: followed by the product name.
 
-          All 107 automated tests passed. Browser checks verified Whopper617 kcal, BigMac545 kcal, confirmed Subway15cm ChickenTeriyaki270 kcal, no AI key for official imports, stable search layout, Back/cancel, cancellation before popup display, a small keyboard-sized viewport and explicit custom-order AI fallback. Values were checked against public official source snapshots on 2 December 2026. No paid live AI request was made. See docs/RESTAURANT-LOOKUP.md for sources, assumptions and Subway reference maintenance. Retains previous features and the update signing key.
+          All 114 automated tests passed. Browser checks verified Snickers 50g 240 kcal without an AI key, Twix whole pack 246 kcal versus one finger 123 kcal, per-item barcode import, portion cancellation, photo count and mass conversion, and the existing official restaurant flows. Public label snapshots were retrieved on 2 December 2026; actual variants may differ. No paid live AI request was made. Retains previous features and the update signing key. See docs/RESTAURANT-LOOKUP.md for sources and limitations.
           NOTES
-          if gh release view restaurant-menus-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload restaurant-menus-preview-2026-12-02 daily-intake-restaurant-menus-debug.apk SHA256SUMS --clobber
+          if gh release view packaged-items-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload packaged-items-preview-2026-12-02 daily-intake-packaged-items-debug.apk SHA256SUMS --clobber
           else
-            gh release create restaurant-menus-preview-2026-12-02 daily-intake-restaurant-menus-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Finnish McDonalds Burger King and Subway menu lookup' --notes-file release-notes.md --prerelease --latest=false
+            gh release create packaged-items-preview-2026-12-02 daily-intake-packaged-items-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Product label lookup and per-item food imports' --notes-file release-notes.md --prerelease --latest=false
           fi

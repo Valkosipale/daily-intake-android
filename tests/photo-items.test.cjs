@@ -37,3 +37,10 @@ test('first photo of an individual piece prefills approximate grams without a fo
  for(const weight of [-1,'22',null])assert.throws(()=>setup().parsePhotoItems(JSON.stringify({items:[{...single,estimated_portion_grams:weight}]}),1));
  assert.equal(setup().parsePhotoItems(JSON.stringify({items:[{...single,estimated_portion_grams:0}]}),1)[0].estimate.typicalWeightG,0);
 });
+
+test('photo item count separates identical pieces from total estimated mass',()=>{
+ const input={...food('Two sweets',[1,2],330),item_count:2,is_prepared_meal:false,estimated_portion_grams:44};
+ const item=setup().parsePhotoItems(JSON.stringify({items:[input]}),2)[0];assert.equal(item.itemCount,2);assert.equal(item.estimate.typicalWeightG/item.itemCount,22);
+ assert.equal(setup().parsePhotoItems(JSON.stringify({items:[food('Plate',[1],100)]}),1)[0].itemCount,1);
+ for(const count of [0,-1,1.5,'2',null])assert.throws(()=>setup().parsePhotoItems(JSON.stringify({items:[{...input,item_count:count}]}),2));
+});
