@@ -1,4 +1,4 @@
-name: Simplify product and portion menus
+name: Sort product sizes from smallest to largest
 
 on:
   push:
@@ -134,17 +134,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-simple-products-debug.apk
-          sha256sum daily-intake-simple-products-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-sorted-sizes-debug.apk
+          sha256sum daily-intake-sorted-sizes-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Simplifies product lookup into product/pack-size choice followed by clear portion choices. Standard exact-name matches rank before variants. Duplicate portions and matching product/size records no longer flood the main list; alternate barcode records remain accessible under Label details. Country, brand and barcode metadata is hidden there by default. Different variants and pack sizes remain distinct.
+          Sorts product sizes numerically from smallest to largest within each product variant, including source-name case differences and weight suffixes. Serving labels remain visible. Different variants retain relevance ordering. Grams and millilitres remain separate, and unknown sizes sort last. Portion choices also sort ascending within their unit. Recognizes liquid serving labels written with or without a space before ml.
 
-          Portion choices use short labels such as Whole packet 50g and One piece 25g. Back returns to product selection. Conflicting pack weights below the record's serving weight are not offered as whole packs; valid serving choices remain available. Unambiguous single portions can import directly. All chooser menus initially show eight results, with Show more and filtering for the rest. Existing dark/gold design, photo label lookup, restaurant lookup and user data are retained.
+          Retains the simplified product/portion menus, duplicate grouping, optional label details, photo recognition and label lookup, official restaurant sources, existing nutrition calculations, saved user data and update signing key.
 
-          All 126 automated tests passed. Browser checks cover compact Twix selection, standard product ranking, duplicate alternatives, hidden metadata, eight-result pagination and filtering, Back between stages, 246 kcal whole-packet save, 320/390px layouts, existing photo label/fallback flows, and official restaurant lookup. No paid live AI request was made. Uses the existing update signing key. See docs/RESTAURANT-LOOKUP.md for sources and limitations.
+          All 128 automated tests passed, including ascending decimal sizes, case and suffix normalization, distinct variants, unknown weights and separate mass/volume sorting. No paid AI request was made.
           NOTES
-          if gh release view simple-products-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload simple-products-preview-2026-12-02 daily-intake-simple-products-debug.apk SHA256SUMS --clobber
+          if gh release view sorted-sizes-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload sorted-sizes-preview-2026-12-02 daily-intake-sorted-sizes-debug.apk SHA256SUMS --clobber
           else
-            gh release create simple-products-preview-2026-12-02 daily-intake-simple-products-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Simpler product and portion menus' --notes-file release-notes.md --prerelease --latest=false
+            gh release create sorted-sizes-preview-2026-12-02 daily-intake-sorted-sizes-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Product sizes sorted from smallest to largest' --notes-file release-notes.md --prerelease --latest=false
           fi

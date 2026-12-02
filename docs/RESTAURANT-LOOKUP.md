@@ -53,3 +53,6 @@ Packaged-food lookup separates product choice from portion choice. The first scr
 The second screen offers short portion names (Whole packet, One piece, One serving) with their weights. Back returns to product selection. An unambiguous single portion imports directly unless the full record disagrees with the search listing. Full-record nutrition and serving conversions are unchanged. Internally conflicting whole-pack weights below the labelled serving are not offered as whole-pack choices; valid serving choices remain available. No fixed minimum weight is applied to legitimate tiny products.
 
 All chooser menus initially show eight results, with Show more and filtering preserving access to the rest. The search field and actions remain in their fixed positions. Restaurant source matching, photo recognition, estimate fallbacks and existing saved foods are preserved.
+
+
+Product sizes now sort numerically from smallest to largest within a normalized product variant, including case differences and weight suffixes in source names. Exact-name relevance still orders different variants. Serving sizes retain their serving label. Grams and millilitres sort separately without conversion; missing sizes follow known sizes. Portion choices also sort ascending within their unit. Label records, nutrition values and saved foods are unchanged.

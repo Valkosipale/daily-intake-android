@@ -25,8 +25,8 @@
     else if(p.serving_quantity_unit==='g')add('serving',num(p.serving_quantity),'g','label serving (check piece count)');
     // Volume is supported only through explicit per-serving nutrient values;
     // never turn millilitres into a fabricated gram weight.
-    if(/\bml\b/i.test(servingText)&&num(p.serving_quantity)>0)add('volume',num(p.serving_quantity),'ml','labelled liquid serving');
-    return result;
+    if(/\d\s*ml\b/i.test(servingText)&&num(p.serving_quantity)>0)add('volume',num(p.serving_quantity),'ml','labelled liquid serving');
+    return result.sort((a,b)=>a.unit.localeCompare(b.unit)||a.amount-b.amount);
   }
   function normalizedProduct(p){return {...p,brands:Array.isArray(p.brands)?p.brands.map(b=>b.replace(/^[a-z]{2}:/,'')).join(', '):p.brands||''};}
   function portionName(portion){
@@ -51,11 +51,15 @@
       const p=choice.product,opts=options(p),size=opts.find(o=>o.kind==='pack')||opts.find(o=>o.kind==='serving')||opts[0];
       const sizeText=size?size.amount+size.unit+(size.kind==='pack'?'':' serving'):'Size not listed';
       const title=String(p.product_name).trim(),key=norm(title)+'|'+sizeText;
-      const row={...choice,portion:null,name:title+' · '+sizeText,aliases:[...choice.aliases,p.quantity||''],details:details(p)};
+      const row={...choice,portion:null,displaySize:size||null,name:title+' · '+sizeText,aliases:[...choice.aliases,p.quantity||''],details:details(p)};
       if(!groups.has(key))groups.set(key,{...row,alternatives:[]});else groups.get(key).alternatives.push(row);
     }
-    const score=row=>{const title=norm(row.product.product_name);return (title===q?0:title.startsWith(q)?1:2)*1000+title.length;};
-    return [...groups.values()].sort((a,b)=>score(a)-score(b));
+    const variant=row=>norm(String(row.product.product_name).replace(/\b\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l)\b/gi,''));
+    const score=row=>{const title=variant(row);return (title===q?0:title.startsWith(q)?1:2)*1000+title.length;};
+    // Compare numerical sizes only within a product variant and the same unit.
+    // A serving is still labelled as a serving; ml is never treated as grams.
+    const unitRank=row=>row.displaySize?.unit==='g'?0:row.displaySize?.unit==='ml'?1:2;
+    return [...groups.values()].sort((a,b)=>score(a)-score(b)||variant(a).localeCompare(variant(b))||unitRank(a)-unitRank(b)||(a.displaySize?.amount??Number.MAX_VALUE)-(b.displaySize?.amount??Number.MAX_VALUE)||a.code.localeCompare(b.code));
   }
   function toItem(product,portion){
     const p=normalizedProduct(product),n=p.nutriments||{},fields=[['energy-kcal','cal'],['proteins','protein'],['carbohydrates','carbs'],['fat','fat'],['fiber','fiber'],['salt','salt']],missing=[];
@@ -64,7 +68,7 @@
       let per100=num(n[key+'_100g']),perServing=num(n[key+'_serving']);
       if(key==='energy-kcal'){if(per100===null&&num(n['energy-kj_100g']??n.energy_100g)!==null)per100=num(n['energy-kj_100g']??n.energy_100g)/4.184;if(perServing===null&&num(n['energy-kj_serving']??n.energy_serving)!==null)perServing=num(n['energy-kj_serving']??n.energy_serving)/4.184;}
       if(key==='salt'){if(per100===null&&num(n.sodium_100g)!==null)per100=num(n.sodium_100g)*2.5;if(perServing===null&&num(n.sodium_serving)!==null)perServing=num(n.sodium_serving)*2.5;}
-      const sq=num(p.serving_quantity),servingUnit=p.serving_quantity_unit||(/\bml\b/i.test(p.serving_size||'')?'ml':'g');
+      const sq=num(p.serving_quantity),servingUnit=p.serving_quantity_unit||(/\d\s*ml\b/i.test(p.serving_size||'')?'ml':'g');
       const value=perServing!==null&&sq>0&&servingUnit===portion.unit?perServing*portion.amount/sq:portion.unit==='g'&&per100!==null?per100*portion.amount/100:null;
       if(value===null){item[field+'PerItem']='';missing.push(key);}else item[field+'PerItem']=value;
       item[field+'Per100']=portion.unit==='g'&&per100!==null?per100:'';
