@@ -663,6 +663,10 @@ body{
 .scan-reanalyze input{width:100%;min-width:0;height:44px;padding:8px;background:#0D0D0D;color:var(--ink);border:1px solid var(--hair);font-size:16px;}
 .scan-reanalyze button{width:100%;min-height:44px;}
 .scan-reanalyze-answer{overflow-wrap:anywhere;}
+.correction-photo-list{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}
+.correction-photo-list figure{margin:0;width:88px;}
+.correction-photo-list img{display:block;width:88px;height:68px;object-fit:cover;border:1px solid var(--hair);}
+.correction-photo-list .photo-remove{width:100%;min-height:32px;margin-top:4px;padding:4px;font-size:12px;}
 #scanAddToolbar{position:sticky;top:-18px;z-index:3;background:var(--panel);padding:8px 0;flex-shrink:0;}
 #scanAddMoreBtn{width:100%;min-height:48px;}
 #scanAddMoreBtn:not([hidden]) + #scanAddControls{margin-top:10px;}
@@ -1476,9 +1480,10 @@ body{
           <label for="editAIQuestion">Ask AI about this food</label>
           <textarea id="editAIQuestion" class="api-key-input" rows="2" placeholder="e.g. It is salmon with cream sauce. Recalculate the nutrition."></textarea>
         </div>
+        <div id="editAIPhotoControls"></div>
         <button type="button" id="editAIAskBtn" class="backup-btn" style="width:100%;margin-top:8px;">Ask AI</button>
         <p id="editAIAnswer" class="body-note" role="status" style="white-space:pre-wrap;"></p>
-        <p class="body-note">Uses the saved food values and your message. Original scan photos are not stored. Review suggestions, then Save changes to update this entry.</p>
+        <p class="body-note">Uses the food values, your message and any attached photos. Photos are temporary and are not saved with the food log. Review suggestions, then Save changes to update this entry.</p>
       </div>
       <button type="submit" class="submit-btn" id="addBtn">Add to log</button>
     </form>
@@ -1560,8 +1565,8 @@ body{
 
 <div class="data-overlay" id="photoSourceOverlay">
   <div class="data-box">
-    <div class="data-title">Photos</div>
-    <p class="data-desc">Take photos or select saved images, then add more to the same selection before analyzing. Each distinct food gets its own entry and amount field.</p>
+    <div class="data-title" id="photoSourceTitle">Photos</div>
+    <p class="data-desc" id="photoSourceDescription">Take photos or select saved images, then add more to the same selection before analyzing. Each distinct food gets its own entry and amount field.</p>
     <div class="data-actions">
       <button type="button" id="photoSourceCameraBtn" class="backup-btn">Camera</button>
       <button type="button" id="photoSourceGalleryBtn" class="backup-btn">Photo library</button>
@@ -1571,6 +1576,8 @@ body{
     </div>
   </div>
 </div>
+
+<input type="file" id="correctionPhotoInput" accept="image/*" multiple style="display:none;">
 
 <div class="data-overlay" id="cameraBatchOverlay">
   <div class="data-box">
@@ -1627,6 +1634,7 @@ body{
       <div class="photo-refine-row">
         <input type="text" id="photoRefineInput" placeholder="Karjalanpaisti, how many grams?">
       </div>
+      <div id="refinePhotoControls"></div>
       <div class="photo-refine-actions">
         <button type="button" id="photoAskBtn">Ask AI</button>
       </div>
@@ -2220,11 +2228,11 @@ function showConfirmModal(message, confirmLabel){
   });
 }
 
-let editAIRequestVersion=0,editAINotes=[],editAIWeight=null,editAIDrinkContext=null;
+let editAIRequestVersion=0,editAINotes=[],editAIWeight=null,editAIDrinkContext=null,editAIPhotos=[],editAIPhotoSession=0;
 function resetEditAI(item){
   editAIRequestVersion++;
   editAINotes=item&&Array.isArray(item.aiNotes)?item.aiNotes.slice(-10):[];
-  editAIWeight=item?.itemWeightG||null;editAIDrinkContext=null;
+  editAIWeight=item?.itemWeightG||null;editAIDrinkContext=null;editAIPhotos=[];editAIPhotoSession++;renderLogCorrectionPhotos();
   document.getElementById('editAIPanel').hidden=!item;
   document.getElementById('editAIQuestion').value='';
   document.getElementById('editAIAnswer').textContent='';
@@ -2296,15 +2304,15 @@ function closeFoodEditForBack(){
 }
 
 function editAIFormSnapshot(){
-  return JSON.stringify([entryUnit,...['fName','fGrams','fCal','fProtein','fCarbs','fFat','fFiber','fSalt'].map(id=>document.getElementById(id).value)]);
+  return JSON.stringify([editAIPhotos.map(photo=>photo.id),entryUnit,...['fName','fGrams','fCal','fProtein','fCarbs','fFat','fFiber','fSalt'].map(id=>document.getElementById(id).value)]);
 }
 document.getElementById('editAIAskBtn').addEventListener('click',async()=>{
-  const question=document.getElementById('editAIQuestion').value.trim();
+  const question=document.getElementById('editAIQuestion').value.trim()||(editAIPhotos.length?'Read these label photos and update the nutrition. Keep the consumed serving unless I specify a new amount.':'');
   const original=currentEntries.find(e=>e.id===editingId);
   const button=document.getElementById('editAIAskBtn'),answer=document.getElementById('editAIAnswer');
   if(!original||button.disabled)return;
   if(!question){showToast('Type a question or correction first');return;}
-  if(!Alcohol.canCorrect(question,{name:document.getElementById('fName').value,productContext:editAIDrinkContext?.context||original.productContext})&&!requireAIKey())return;
+  if((editAIPhotos.length||!Alcohol.canCorrect(question,{name:document.getElementById('fName').value,productContext:editAIDrinkContext?.context||original.productContext}))&&!requireAIKey())return;
   const name=document.getElementById('fName').value.trim();
   if(!name){showToast('Enter the food name first');return;}
   if(name!==original.name)editAIWeight=null;
@@ -2318,10 +2326,10 @@ document.getElementById('editAIAskBtn').addEventListener('click',async()=>{
   for(const [field,input] of fields)snapshot[field+'_'+(unit==='item'?'per_item':'per_100g')]=parseLocaleNumber(document.getElementById(input).value);
   button.disabled=true;button.textContent='Asking AI…';answer.textContent='';
   try{
-    const reply=await requestItemQuestion(question,snapshot,totalOnly?1:amount,editAINotes.slice(),unit,editAIWeight,null);
+    const reply=await requestItemQuestion(question,snapshot,totalOnly?1:amount,editAINotes.slice(),unit,editAIWeight,editAIPhotos.length?editAIPhotos.slice():null);
     if(version!==editAIRequestVersion||id!==editingId||date!==currentDate||!currentEntries.some(e=>e.id===id))return;
     if(fingerprint!==editAIFormSnapshot()){answer.textContent='Your inputs changed while AI was working. Ask again to use the latest values.';return;}
-    if(reply.alcoholItem){const drink=reply.alcoholItem;setEntryUnit('item');document.getElementById('fName').value=drink.name;document.getElementById('fGrams').value=drink.quantity;for(const field of SCAN_NUTRIENTS)document.getElementById(fields.find(([key])=>key===field.key)[1]).value=formatScanValue(drink[field.item]);editAIWeight=null;editAIDrinkContext={name:drink.name,context:drink.productContext};editAINotes.push(question);answer.textContent=drink.hint+' Review and Save changes.';updateServingPreview();return;}
+    if(reply.alcoholItem){const drink=reply.alcoholItem;setEntryUnit('item');document.getElementById('fName').value=drink.name;document.getElementById('fGrams').value=drink.quantity;for(const field of SCAN_NUTRIENTS)document.getElementById(fields.find(([key])=>key===field.key)[1]).value=formatScanValue(drink[field.item]);editAIWeight=Number(drink.itemWeightG)||null;editAIDrinkContext={name:drink.name,context:drink.productContext};editAINotes.push(question);answer.textContent=drink.hint+' Review and Save changes.';updateServingPreview();return;}
     if(totalOnly&&(reply.nutrition||reply.grams!==null||reply.quantity!==null)){
       setEntryUnit('item');document.getElementById('fGrams').value='1';
     }
@@ -4497,7 +4505,7 @@ function parseItemQuestionReply(text, unit = 'g'){
 }
 
 async function requestItemQuestion(question, item, amount, notes, unit = 'g', itemWeightG = null, photo = undefined){
-  if(typeof Alcohol!=='undefined'&&Alcohol.correction(question,item)){const drink=await estimateTextFood(Alcohol.questionText(question,item));if(drink.alcoholRecalculated){if(!Alcohol.explicitCount(Alcohol.questionText(question,item))&&unit==='item'&&Number(amount)>0)drink.quantity=String(amount);return {answer:drink.hint,nutrition:drink,grams:null,quantity:Number(drink.quantity),alcoholItem:drink};}}
+  if(typeof Alcohol!=='undefined'&&(Alcohol.correction(question,item)||(Array.isArray(photo)&&photo.length&&Alcohol.facts(item.name).recognized))){const images=Array.isArray(photo)?photo:photo?[photo]:null;const drink=await estimateTextFood(Alcohol.questionText(question,item),images,images?.length?Alcohol.labelRequest(question,item):undefined);if(drink.alcoholRecalculated){if(!Alcohol.explicitCount(Alcohol.questionText(question,item))&&unit==='item'&&Number(amount)>0)drink.quantity=String(amount);return {answer:drink.hint,nutrition:drink,grams:null,quantity:Number(drink.quantity),alcoholItem:drink};}}
   const perItem = unit === 'item';
   const suffix = perItem ? 'per_item' : 'per_100g';
   const fields = ['calories','protein','carbs','fat','fiber','salt'].map(name=>`"${name}_${suffix}": number`).join(', ');
@@ -4754,14 +4762,14 @@ async function readRestaurantPublic(url){
   try{const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw new Error('Nutrition source returned HTTP '+response.status+'.');return await response.text();}
   finally{clearTimeout(timer);}
 }
-async function estimateTextFood(description){
-  const local=Alcohol.local(description);if(local)return local;
+async function estimateTextFood(description,photos=null,normalizationDescription=description){
+  const local=photos?.length?null:Alcohol.local(description);if(local)return local;
   const schema=TextFood.schema();schema.properties.alcohol=Alcohol.metadataSchema();schema.required.push('alcohol');
   const prompt='Estimate the food described by the user: '+JSON.stringify(description)+'. Return strict JSON matching the supplied schema. '+
     'Use unit="item" for countable foods such as one burger, sandwich, pizza, candy piece, can or clearly described serving. Default quantity to 1 if no count is stated; preserve an explicit count. All six nutrition numbers must be PER ONE ITEM, never the total for multiple items. '+
     'Use unit="g" for explicitly weighed food or bulk food without an identifiable portion; nutrition is PER 100G and estimated_weight_g is the total amount to eat, or 0 if unknown. With unit="item", estimated_weight_g is the weight of ONE item, or 0 if unknown; do not require a gram weight to return whole-item nutrition. '+
     'Use the exact brand, product and country when specified, but do not claim official or verified values from memory. You have no web search tool and cannot read links in this request. State assumptions in notes. Salt is grams of salt, not sodium milligrams. Return food_name, unit, quantity, estimated_weight_g, notes, calories, protein, carbs, fat, fiber and salt.';
-  return withRetry(async()=>{const result=await callAIRaw([{text:prompt+' '+Alcohol.guidance}],true,schema);const raw=JSON.parse(result.text.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));if(raw.alcohol||Alcohol.facts(description).recognized)return Alcohol.normalize(raw,description);return TextFood.parse(result.text);},1);
+  return withRetry(async()=>{const result=await callAIRaw(buildPromptParts(prompt+' '+Alcohol.guidance+(photos?.length?' The attached photos are current evidence. Read visible label text, serving basis and ABV; replace earlier guesses when contradicted. Do not mix other visible products into this item.':''),photos||null),true,schema);const raw=JSON.parse(result.text.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));if(raw.alcohol||Alcohol.facts(description).recognized)return Alcohol.normalize(raw,normalizationDescription,{allowLabel:Boolean(photos?.length)});return TextFood.parse(result.text);},1);
 }
 let restaurantNameIndex=null;
 async function addTextToMulti(description){
@@ -4888,29 +4896,68 @@ async function analyzeScanPhotos(photos,session,request){
     if(active())showErrorModal(error.message||String(error),'Photo analysis failed');
   }finally{hideLoadingOverlay(request);}
 }
-let photoSourceSession = null;
+let photoSourceSession = null,correctionPhotoTarget=null,correctionGalleryTarget=null;
 function closePhotoSource(){
-  photoSourceSession=null;
+  photoSourceSession=null;correctionPhotoTarget=null;
   document.getElementById('photoSourceOverlay').classList.remove('show');
 }
 function addPhotoToMulti(){
   if(!requireAIKey()) return;
-  photoSourceSession=multiPhotoSession;
+  correctionPhotoTarget=null;photoSourceSession=multiPhotoSession;
+  document.getElementById('photoSourceTitle').textContent='Photos';
+  document.getElementById('photoSourceDescription').textContent='Take photos or select saved images, then add more before analyzing. Each distinct food gets its own entry.';
   document.getElementById('photoSourceCameraBtn').disabled=!window.Capacitor?.Plugins?.Camera?.getPhoto;
   document.getElementById('photoSourceOverlay').classList.add('show');
 }
 document.getElementById('photoSourceCancelBtn').addEventListener('click',closePhotoSource);
 document.getElementById('photoSourceOverlay').addEventListener('click',event=>{if(event.target.id==='photoSourceOverlay')closePhotoSource();});
 document.getElementById('photoSourceCameraBtn').addEventListener('click',()=>{
-  const session=photoSourceSession;
+  const session=photoSourceSession,target=correctionPhotoTarget;
   closePhotoSource();
+  if(target){captureCorrectionPhoto(target);return;}
   if(scanPhotoSessionActive(session)) openCameraBatch();
 });
 document.getElementById('photoSourceGalleryBtn').addEventListener('click',()=>{
-  const session=photoSourceSession;
+  const session=photoSourceSession,target=correctionPhotoTarget;
   closePhotoSource();
+  if(target){correctionGalleryTarget=target;const input=document.getElementById('correctionPhotoInput');input.value='';input.click();return;}
   if(scanPhotoSessionActive(session)) selectScanPhotos();
 });
+function correctionPhotosFor(item){return [...(item.photos||(item.photo?[item.photo]:[])),...(item.correctionPhotos||[])];}
+function renderCorrectionPhotos(container,target){
+  if(!container)return;container.replaceChildren();
+  const button=document.createElement('button');button.type='button';button.className='backup-btn correction-attach';button.style.cssText='width:100%;margin-top:8px;';button.textContent=target.get().length?'Add another photo':'Attach photo';button.disabled=!target.valid();button.addEventListener('click',()=>openCorrectionPhotoSource(target));container.appendChild(button);
+  const list=document.createElement('div');list.className='correction-photo-list';
+  target.get().forEach((photo,index)=>{const figure=document.createElement('figure'),img=document.createElement('img'),remove=document.createElement('button');img.src='data:'+(photo.mime||'image/jpeg')+';base64,'+photo.base64;img.alt='Attached photo '+(index+1);remove.type='button';remove.className='backup-btn photo-remove';remove.textContent='Remove';remove.setAttribute('aria-label','Remove attached photo '+(index+1));remove.addEventListener('click',()=>{if(!target.valid())return;target.remove(index);target.changed();});figure.append(img,remove);list.appendChild(figure);});
+  container.appendChild(list);
+}
+function logCorrectionTarget(){
+  const id=editingId,date=currentDate,session=editAIPhotoSession;
+  return {valid:()=>id!==null&&editingId===id&&currentDate===date&&editAIPhotoSession===session,get:()=>editAIPhotos,add:photo=>editAIPhotos.push(photo),remove:i=>editAIPhotos.splice(i,1),changed:()=>renderLogCorrectionPhotos()};
+}
+function renderLogCorrectionPhotos(){renderCorrectionPhotos(document.getElementById('editAIPhotoControls'),logCorrectionTarget());}
+function scanCorrectionTarget(item,modal=false){
+  const session=multiPhotoSession,editor=itemEditorSession;
+  return {valid:()=>scanPhotoSessionActive(session)&&multiPhotoItems.includes(item)&&(!modal||(itemEditorSession===editor&&resultEditTarget===item.id)),get:()=>item.correctionPhotos||[],add:photo=>{if(!item.correctionPhotos)item.correctionPhotos=[];item.correctionPhotos.push(photo);},remove:i=>item.correctionPhotos.splice(i,1),changed:()=>{item.correctionPhotoVersion=(item.correctionPhotoVersion||0)+1;renderMultiPhotoList();renderModalCorrectionPhotos();}};
+}
+function renderModalCorrectionPhotos(){const item=multiPhotoItems.find(i=>i.id===resultEditTarget);const container=document.getElementById('refinePhotoControls');if(!item){container.replaceChildren();return;}renderCorrectionPhotos(container,scanCorrectionTarget(item,true));}
+function openCorrectionPhotoSource(target){
+  if(!target.valid())return;correctionPhotoTarget=target;photoSourceSession=null;
+  document.getElementById('photoSourceTitle').textContent='Photo for re-analysis';document.getElementById('photoSourceDescription').textContent='Take or choose a label or product photo. Attach more photos if needed, then press Re-analyze or Ask AI.';
+  document.getElementById('photoSourceCameraBtn').disabled=!window.Capacitor?.Plugins?.Camera?.getPhoto;document.getElementById('photoSourceOverlay').classList.add('show');
+}
+function addCorrectionPhoto(target,photo){if(!target.valid()||!photo?.base64)return;target.add({...photo,id:newItemId()});target.changed();}
+async function captureCorrectionPhoto(target){
+  if(!target.valid())return;
+  try{const photo=await window.Capacitor.Plugins.Camera.getPhoto({quality:75,width:1280,height:1280,resultType:'base64',source:'CAMERA',correctOrientation:true});if(photo.base64String)addCorrectionPhoto(target,{base64:photo.base64String,mime:'image/'+(photo.format||'jpeg')});}
+  catch(error){if(target.valid()&&!/cancel|dismiss/i.test(error.message||String(error)))showErrorModal(error.message||String(error),'Could not attach photo');}
+}
+document.getElementById('correctionPhotoInput').addEventListener('change',async event=>{
+  const target=correctionGalleryTarget;correctionGalleryTarget=null;const files=Array.from(event.target.files||[]);event.target.value='';if(!target?.valid())return;
+  try{for(const file of files){if(!target.valid())return;const photo=await prepareUploadImage(file);addCorrectionPhoto(target,photo);}}catch(error){if(target.valid())showErrorModal(error.message||String(error),'Could not attach photo');}
+});
+document.getElementById('correctionPhotoInput').addEventListener('cancel',()=>{correctionGalleryTarget=null;});
+
 let cameraBatch = null;
 function closeCameraBatch(){
   cameraBatch=null;
@@ -5098,7 +5145,7 @@ function renderMultiPhotoList(){
             <input id="scan-grams-${item.id}" type="text" inputmode="decimal" class="multi-photo-grams-input" data-id="${item.id}" placeholder="${unit === 'item' ? 'e.g. 2' : 'grams'}" value="${escapeHtml(String((unit === 'item' ? item.quantity : item.grams) ?? ''))}">
           </div>
           ${unit === 'item' ? `<div class="multi-photo-grams-field">
-            <label for="scan-weight-${item.id}">Weight per item (g, optional)</label>
+            <label for="scan-weight-${item.id}">Weight per item (g, optional${item.productContext?.weightIsEstimate?' — estimated':''})</label>
             <input id="scan-weight-${item.id}" type="text" inputmode="decimal" class="scan-item-weight-input" data-id="${item.id}" placeholder="Optional — for unit conversion" value="${escapeHtml(String(item.itemWeightG ?? ''))}">
           </div>` : ''}
           <div>
@@ -5130,6 +5177,7 @@ function renderMultiPhotoList(){
         <div class="scan-reanalyze">
           <label for="reanalyze-${item.id}">Comment or correction for AI</label>
           <input id="reanalyze-${item.id}" class="scan-reanalyze-input" data-id="${item.id}" type="text" placeholder="e.g. It is salmon, about 200g" value="${escapeHtml(item.reanalyzeComment || '')}">
+          <div class="scan-correction-photos" data-id="${item.id}"></div>
           <button type="button" class="backup-btn scan-reanalyze-btn" data-id="${item.id}">Re-analyze</button>
           ${item.reanalyzeAnswer ? `<div class="multi-photo-hint scan-reanalyze-answer" role="status">${escapeHtml(item.reanalyzeAnswer)}</div>` : ''}
         </div>
@@ -5196,6 +5244,7 @@ function renderMultiPhotoList(){
     });
   }
 
+  list.querySelectorAll('.scan-correction-photos').forEach(container=>{const item=multiPhotoItems.find(i=>i.id===container.dataset.id);if(item)renderCorrectionPhotos(container,scanCorrectionTarget(item));});
   list.querySelectorAll('.scan-reanalyze-input').forEach(input=>{
     input.addEventListener('input',()=>{
       const item = multiPhotoItems.find(i=>i.id === input.dataset.id);
@@ -5230,12 +5279,13 @@ function renderMultiPhotoList(){
 async function reanalyzeScanItem(id){
   const item = multiPhotoItems.find(i=>i.id === id);
   if(!item || item.reanalyzing) return;
-  const comment = (item.reanalyzeComment || '').trim();
+  const photos=correctionPhotosFor(item),photoVersion=item.correctionPhotoVersion||0,initialComment=item.reanalyzeComment||'';
+  const comment = initialComment.trim()||(photos.length?'Read these label photos and update this item. Preserve the consumed serving unless I specify a new amount.':'');
   if(!comment){showToast('Type a comment or correction first');return;}
   let officialUrl;
   try{officialUrl=RestaurantCatalog.chainFor(comment)||RestaurantFood.source(comment);}catch(error){showErrorModal(error.message,'Official restaurant import');return;}
   const packagedQuery=!officialUrl&&/^\s*(?:product|label|tuote):/i.test(comment)&&PackagedFood.query(comment);
-  if(officialUrl||packagedQuery){
+  if((officialUrl||packagedQuery)&&!photos.length){
     item.reanalyzing=true;const request=showLoadingOverlay(officialUrl?'Reading official nutrition…':'Searching product labels…');
     try{
       let result=officialUrl?await lookupRestaurantFood(comment,request,multiPhotoSession):await lookupPackagedFood(comment,request,multiPhotoSession);
@@ -5250,7 +5300,7 @@ async function reanalyzeScanItem(id){
     finally{item.reanalyzing=false;hideLoadingOverlay(request);}return;
   }
   const localAlcohol=Alcohol.canCorrect(comment,item);
-  if(!localAlcohol&&!requireAIKey())return;
+  if((photos.length||!localAlcohol)&&!requireAIKey())return;
   item.reanalyzing = true;
   const request = showLoadingOverlay('Re-analyzing item…');
   const unit = scanUnit(item);
@@ -5258,8 +5308,8 @@ async function reanalyzeScanItem(id){
   for(const field of SCAN_NUTRIENTS) snapshot[field[unit]] = item[field[unit]];
   try{
     const reply = await requestItemQuestion('Re-analyze this existing food and recalculate its nutrition using this comment: '+comment,
-      snapshot, unit === 'item' ? item.quantity : item.grams, (item.notes || []).slice(), unit, scanWeight(item) || null, item.photos || item.photo || null);
-    if(!isLoadingRequestActive(request) || !multiPhotoItems.includes(item)) return;
+      snapshot, unit === 'item' ? item.quantity : item.grams, (item.notes || []).slice(), unit, scanWeight(item) || null, photos.length?photos:null);
+    if(!isLoadingRequestActive(request) || !multiPhotoItems.includes(item)||(item.correctionPhotoVersion||0)!==photoVersion||(item.reanalyzeComment||'')!==initialComment)return;
     if(reply.alcoholItem){Alcohol.apply(item,reply.alcoholItem);item.notes=[...(item.notes||[]),comment];item.reanalyzeComment='';item.reanalyzeAnswer=reply.answer;renderMultiPhotoList();return;}
     const draft = {...item};
     if(reply.nutrition && reply.nutrition.name !== item.name && reply.grams === null) draft.itemWeightG = '';
@@ -5412,7 +5462,7 @@ function openItemEditor(id){
   refinementNotes = (item.notes || []).slice();
   const snapshot = {name:item.name,unit:pendingItemUnit,productContext:item.productContext||null};
   for(const field of SCAN_NUTRIENTS) snapshot[field[pendingItemUnit]] = item[field[pendingItemUnit]];
-  showPhotoResult(snapshot);
+  showPhotoResult(snapshot);renderModalCorrectionPhotos();
 }
 
 function closeItemEditor(){
@@ -5447,12 +5497,13 @@ document.getElementById('photoResultUseBtn').addEventListener('click', ()=>{
 
 document.getElementById('photoAskBtn').addEventListener('click', async ()=>{
   const input = document.getElementById('photoRefineInput');
-  const question = input.value.trim();
+  const attachedItem=multiPhotoItems.find(i=>i.id===resultEditTarget),photos=attachedItem?correctionPhotosFor(attachedItem):[],photoVersion=attachedItem?.correctionPhotoVersion||0;
+  const question = input.value.trim()||(photos.length?'Read these label photos and update this item. Preserve the consumed serving unless I specify a new amount.':'');
   const askBtn = document.getElementById('photoAskBtn');
   if(askBtn.disabled) return;
   if(!question){ showToast('Type a question or food correction first'); return; }
   if(!lastPhotoResult || !resultEditTarget) return;
-  if(!Alcohol.canCorrect(question,lastPhotoResult)&&!requireAIKey())return;
+  if((photos.length||!Alcohol.canCorrect(question,lastPhotoResult))&&!requireAIKey())return;
   const session = itemEditorSession;
   const target = resultEditTarget;
   const updateBtn = document.getElementById('photoResultUseBtn');
@@ -5462,8 +5513,8 @@ document.getElementById('photoAskBtn').addEventListener('click', async ()=>{
   input.blur();
   try{
     const selected=multiPhotoItems.find(i=>i.id===target);
-    const reply = await requestItemQuestion(question, {...lastPhotoResult,productContext:selected?.productContext||null}, pendingItemAmount, refinementNotes.slice(), pendingItemUnit, pendingItemWeightG);
-    if(session !== itemEditorSession || target !== resultEditTarget) return;
+    const reply = await requestItemQuestion(question, {...lastPhotoResult,productContext:selected?.productContext||null}, pendingItemAmount, refinementNotes.slice(), pendingItemUnit, pendingItemWeightG,photos.length?photos:null);
+    if(session !== itemEditorSession || target !== resultEditTarget||(selected?.correctionPhotoVersion||0)!==photoVersion)return;
     if(reply.alcoholItem){pendingItemUnit='item';pendingItemAmount=reply.alcoholItem.quantity;pendingItemWeightG=null;pendingWeightSuggested=false;}
     if(reply.nutrition){
       if(reply.nutrition.name !== lastPhotoResult.name && reply.grams === null){pendingItemWeightG = null;pendingWeightSuggested = false;}
