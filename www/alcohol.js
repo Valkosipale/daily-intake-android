@@ -83,6 +83,6 @@
   function canLocal(text){try{return Boolean(local(text));}catch{return false;}}
   function canCorrect(question,context){try{return canLocal(questionText(question,context));}catch{return false;}}
 
-  function apply(target,result){for(const key of Object.values(fields)){target[key+'Per100']='';target[key+'PerItem']='';}Object.assign(target,result);}
+  function apply(target,result){for(const key of Object.values(fields)){target[key+'Per100']='';target[key+'PerItem']='';}Object.assign(target,result,{liquid:true,servingVolumeMl:result.productContext?.alcohol?.servingVolumeMl,liquidBasisReady:false});}
   const api={pint,facts,energy,density,estimatedWeight,local,metadataSchema,normalize,guidance,correction,questionText,explicitCount,canLocal,canCorrect,labelRequest,apply};root.Alcohol=api;if(typeof module==='object')module.exports=api;
 })(typeof window==='object'?window:globalThis);

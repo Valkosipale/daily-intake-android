@@ -362,7 +362,7 @@ body{
 .multi-add-row{margin-bottom:10px;}
 .multi-barcode-form{margin-bottom:12px;}
 #manualScanItemBtn{grid-column:1 / -1;}
-#manualScanItemBtn[hidden]{display:none;}
+#manualScanItemBtn[hidden],#entryVolumeField[hidden]{display:none;}
 #multiPhotoOverlay .ask-ai-label{white-space:nowrap;}
 #multiPhotoOverlay .scan-control-row{
   display:grid;
@@ -1451,6 +1451,10 @@ body{
           <label for="fGrams" id="fGramsLabel">Serving size (g)</label>
           <input type="text" inputmode="decimal" id="fGrams" placeholder="0">
         </div>
+        <div class="field full" id="entryVolumeField" hidden>
+          <label for="entryVolumeInput">Volume per serving (ml)</label>
+          <input type="text" inputmode="decimal" id="entryVolumeInput">
+        </div>
         <div class="field">
           <label for="fCal" id="fCalLabel">Calories per 100g</label>
           <input type="text" inputmode="decimal" id="fCal" placeholder="0">
@@ -1527,7 +1531,7 @@ body{
 <div class="data-overlay" id="multiPhotoOverlay">
   <div class="data-box multi-photo-box">
     <div class="data-title">Scan food</div>
-    <p class="data-desc">Add each item by photo, barcode or a short description. One item or several, mixed freely. Choose Per 100g or Per item for each food, then enter grams or quantity. Tap ✎ on an item to correct it or ask AI a question.</p>
+    <p class="data-desc">Add each item by photo, barcode or a short description. One item or several, mixed freely. Use grams/items for food or ml/servings for drinks, then enter the amount. Tap ✎ on an item to correct it or ask AI a question.</p>
     <p id="scanStatus" class="data-desc" role="status" aria-live="polite" hidden style="color:var(--ink);border:1px solid var(--hair);padding:10px 12px;"></p>
     <div id="scanAddToolbar">
       <button type="button" id="scanAddMoreBtn" class="backup-btn" aria-expanded="true" aria-controls="scanAddControls" hidden>Add more food</button>
@@ -2006,7 +2010,7 @@ function render(){
       if(item.salt) macroBits.push('Salt '+item.salt+'g');
       row.innerHTML = `
         <div>
-          <div class="name">${escapeHtml(item.name)}${item.grams ? ` <span class="grams-badge">${item.servingUnit === 'item' ? item.grams + (item.grams === 1 ? ' item' : ' items') : item.grams + 'g'}</span>` : ''}</div>
+          <div class="name">${escapeHtml(item.name)}${item.grams ? ` <span class="grams-badge">${item.servingUnit === 'item' ? item.grams + (scanLiquid(item)?(item.grams===1?' serving':' servings'):(item.grams === 1 ? ' item' : ' items')) : item.grams + (item.servingUnit==='ml'?'ml':'g')}</span>` : ''}</div>
           ${macroBits.length ? `<div class="macros">${macroBits.join(' · ')}</div>` : ''}
         </div>
         <div class="right">
@@ -2242,6 +2246,7 @@ let editAIRequestVersion=0,editAINotes=[],editAIWeight=null,editAIDrinkContext=n
 function resetEditAI(item){
   editAIRequestVersion++;
   editAINotes=item&&Array.isArray(item.aiNotes)?item.aiNotes.slice(-10):[];
+  entryLiquid=!!item&&scanLiquid(item);entryVolumeMl=item?scanVolume(item):0;
   editAIWeight=item?.itemWeightG||(item?.productContext?.selectedPortion?.unit==='g'?Number(item.productContext.selectedPortion.amount):null);editAIDrinkContext=null;editAIPhotos=[];editAIPhotoSession++;renderLogCorrectionPhotos();
   document.getElementById('editAIPanel').hidden=!item;
   document.getElementById('editAIQuestion').value='';
@@ -2253,7 +2258,7 @@ function enterEditMode(item){
   editingId = item.id;
   resetEditAI(item);
   const grams = item.grams || 0;
-  const unit = item.servingUnit || 'g';
+  const unit = item.servingUnit==='ml'?'g':item.servingUnit || 'g';
   const divisor = unit === 'item' ? grams : (grams/100);
   // Prefer stored per-100g/per-item values; fall back to reverse-calculating from the total for entries saved before this feature existed
   const calPer100 = (item.calPer100 !== undefined) ? item.calPer100 : (grams > 0 ? roundNum((item.calories||0) / divisor) : (item.calories||0));
@@ -2273,6 +2278,11 @@ function enterEditMode(item){
   document.getElementById('fFat').value = formatScanValue(fatPer100);
   document.getElementById('fFiber').value = formatScanValue(fiberPer100);
   document.getElementById('fSalt').value = formatScanValue(saltPer100);
+  if(entryLiquid&&item.servingUnit==='g'&&!item.liquid&&editAIWeight>0&&entryVolumeMl>0){
+    // Convert legacy mass-based drink drafts only; do not mutate saved history.
+    document.getElementById('fGrams').value=formatScanValue(grams*entryVolumeMl/editAIWeight);
+    for(const id of ['fCal','fProtein','fCarbs','fFat','fFiber','fSalt']){const field=document.getElementById(id);if(field.value!=='')field.value=formatScanValue(parseLocaleNumber(field.value)*editAIWeight/entryVolumeMl);}
+  }
   document.getElementById('formEyebrow').textContent = 'Edit food';
   document.getElementById('addBtn').textContent = 'Save changes';
   document.getElementById('cancelEditBtn').style.display = 'inline';
@@ -2315,7 +2325,7 @@ function closeFoodEditForBack(){
 }
 
 function editAIFormSnapshot(){
-  return JSON.stringify([editAIPhotos.map(photo=>photo.id),entryUnit,...['fName','fGrams','fCal','fProtein','fCarbs','fFat','fFiber','fSalt'].map(id=>document.getElementById(id).value)]);
+  return JSON.stringify([editAIPhotos.map(photo=>photo.id),entryUnit,entryLiquid,entryVolumeMl,...['fName','fGrams','fCal','fProtein','fCarbs','fFat','fFiber','fSalt','entryVolumeInput'].map(id=>document.getElementById(id).value)]);
 }
 document.getElementById('editAIAskBtn').addEventListener('click',async()=>{
   const question=document.getElementById('editAIQuestion').value.trim()||(editAIPhotos.length?'Read these label photos and update the nutrition. Keep the consumed serving unless I specify a new amount.':'');
@@ -2332,7 +2342,7 @@ document.getElementById('editAIAskBtn').addEventListener('click',async()=>{
   // Legacy amount-less entries contain totals, never per-100g values. Represent
   // them as one whole portion when asking AI to avoid multiplying totals twice.
   const unit=totalOnly?'item':entryUnit;
-  const snapshot={name,unit,productContext:editAIDrinkContext?.name===name?editAIDrinkContext.context:name===original.name?original.productContext||null:null};
+  const snapshot={name,unit,liquid:entryLiquid,servingVolumeMl:entryVolumeMl,productContext:editAIDrinkContext?.name===name?editAIDrinkContext.context:name===original.name?original.productContext||null:null};
   const fields=[['calories','fCal'],['protein','fProtein'],['carbs','fCarbs'],['fat','fFat'],['fiber','fFiber'],['salt','fSalt']];
   for(const [field,input] of fields)snapshot[field+'_'+(unit==='item'?'per_item':'per_100g')]=parseLocaleNumber(document.getElementById(input).value);
   button.disabled=true;button.textContent='Asking AI…';answer.textContent='';
@@ -2340,7 +2350,7 @@ document.getElementById('editAIAskBtn').addEventListener('click',async()=>{
     const reply=await requestItemQuestion(question,snapshot,totalOnly?1:amount,editAINotes.slice(),unit,editAIWeight,editAIPhotos.length?editAIPhotos.slice():null);
     if(version!==editAIRequestVersion||id!==editingId||date!==currentDate||!currentEntries.some(e=>e.id===id))return;
     if(fingerprint!==editAIFormSnapshot()){answer.textContent='Your inputs changed while AI was working. Ask again to use the latest values.';return;}
-    if(reply.alcoholItem){const drink=reply.alcoholItem;setEntryUnit('item');document.getElementById('fName').value=drink.name;document.getElementById('fGrams').value=drink.quantity;for(const field of SCAN_NUTRIENTS)document.getElementById(fields.find(([key])=>key===field.key)[1]).value=formatScanValue(drink[field.item]);editAIWeight=Number(drink.itemWeightG)||null;editAIDrinkContext={name:drink.name,context:drink.productContext};editAINotes.push(question);answer.textContent=drink.hint+' Review and Save changes.';updateServingPreview();return;}
+    if(reply.alcoholItem){const drink=reply.alcoholItem;entryLiquid=true;entryVolumeMl=scanVolume(drink);setEntryUnit('item');document.getElementById('fName').value=drink.name;document.getElementById('fGrams').value=drink.quantity;for(const field of SCAN_NUTRIENTS)document.getElementById(fields.find(([key])=>key===field.key)[1]).value=formatScanValue(drink[field.item]);editAIWeight=Number(drink.itemWeightG)||null;editAIDrinkContext={name:drink.name,context:drink.productContext};editAINotes.push(question);answer.textContent=drink.hint+' Review and Save changes.';updateServingPreview();return;}
     if(totalOnly&&(reply.nutrition||reply.grams!==null||reply.quantity!==null)){
       setEntryUnit('item');document.getElementById('fGrams').value='1';
     }
@@ -2412,6 +2422,7 @@ document.getElementById('goalInput').addEventListener('change', async (e)=>{
 });
 
 let entryUnit = 'g';
+let entryLiquid=false,entryVolumeMl=0;
 
 function computeScale(amount, unit){
   const a = parseLocaleNumber(amount);
@@ -2455,13 +2466,23 @@ function setEntryUnit(unit){
     document.getElementById('fFiberLabel').textContent = 'Fiber per 100g (g)';
     document.getElementById('fSaltLabel').textContent = 'Salt per 100g (g)';
   }
+  document.getElementById('entryVolumeField').hidden=!(entryLiquid&&unit==='item');
+  document.getElementById('entryVolumeInput').value=entryLiquid?formatScanValue(entryVolumeMl):'';
+  document.getElementById('unitGramsBtn').textContent=entryLiquid?'Per 100ml':'Per 100g';
+  document.getElementById('unitItemBtn').textContent=entryLiquid?'Per serving':'Per item';
+  if(entryLiquid){
+    document.getElementById('fGramsLabel').textContent=unit==='item'?'Quantity (servings)':'Amount drunk (ml)';
+    for(const id of ['fCalLabel','fProteinLabel','fCarbsLabel','fFatLabel','fFiberLabel','fSaltLabel']){
+      const label=document.getElementById(id);label.textContent=label.textContent.replace('100g','100ml').replace('per item','per serving');
+    }
+  }
   updateServingPreview();
 }
 
 function switchEntryUnit(unit){
   if(unit===entryUnit)return;
   const amount=parseLocaleNumber(document.getElementById('fGrams').value);
-  const weight=Number(editAIWeight);
+  const weight=Number(entryLiquid?entryVolumeMl:editAIWeight);
   if(weight>0){
     const scale=unit==='item'?weight/100:100/weight;
     for(const id of ['fCal','fProtein','fCarbs','fFat','fFiber','fSalt']){
@@ -2469,6 +2490,7 @@ function switchEntryUnit(unit){
       if(input.value!=='')input.value=formatScanValue(parseLocaleNumber(input.value)*scale);
     }
     document.getElementById('fGrams').value=amount>0?formatScanValue(unit==='item'?amount/weight:amount*weight):'';
+  }else if(entryLiquid){showToast('Serving volume is unknown');return;
   }else if(amount>0){
     // There is no safe gram conversion for an item with unknown weight.
     if(entryUnit==='item'){showToast('Item weight is unknown. Add its weight with Ask AI before converting to grams.');return;}
@@ -2480,6 +2502,17 @@ function switchEntryUnit(unit){
   }
   setEntryUnit(unit);
 }
+document.getElementById('entryVolumeInput').addEventListener('input',event=>{
+  const volume=parseLocaleNumber(event.target.value);
+  if(!(volume>0))return;
+  if(entryLiquid&&entryUnit==='item'&&volume>0&&entryVolumeMl>0){
+    const ratio=volume/entryVolumeMl;
+    if(editAIWeight&&currentEntries.find(item=>item.id===editingId)?.productContext?.weightIsEstimate)editAIWeight*=ratio;
+    for(const id of ['fCal','fProtein','fCarbs','fFat','fFiber','fSalt']){const field=document.getElementById(id);if(field.value!=='')field.value=formatScanValue(parseLocaleNumber(field.value)*ratio);}
+  }
+  entryVolumeMl=volume;
+  updateServingPreview();
+});
 document.getElementById('unitGramsBtn').addEventListener('click', ()=>switchEntryUnit('g'));
 document.getElementById('unitItemBtn').addEventListener('click', ()=>switchEntryUnit('item'));
 
@@ -2507,13 +2540,13 @@ function updateServingPreview(){
     const f = roundNum(parseLocaleNumber(fat));
     const fb = roundNum(parseLocaleNumber(fiber));
     const s = roundNum(parseLocaleNumber(salt));
-    const label = entryUnit === 'item' ? 'No quantity' : 'No serving size';
+    const label = entryUnit === 'item' ? 'No quantity' : (entryLiquid?'No volume':'No serving size');
     preview.innerHTML = `${label} — will save as entered: <span class="total-cal">${c} cal</span> · <span class="total-macros">P ${p}g · C ${cb}g · F ${f}g · Fiber ${fb}g · Salt ${s}g</span>`;
     return;
   }
 
   const totals = computeScaledTotals(amount, cal, protein, carbs, fat, fiber, salt, entryUnit);
-  const amountLabel = entryUnit === 'item' ? (amount + (amount === 1 ? ' item' : ' items')) : (amount + 'g');
+  const amountLabel = entryUnit === 'item' ? (amount + (entryLiquid?(amount===1?' serving':' servings'):(amount === 1 ? ' item' : ' items'))) : (amount + (entryLiquid?'ml':'g'));
   preview.innerHTML = `Total for ${amountLabel}: <span class="total-cal">${totals.calories} cal</span> · <span class="total-macros">P ${totals.protein}g · C ${totals.carbs}g · F ${totals.fat}g · Fiber ${totals.fiber}g · Salt ${totals.salt}g</span>`;
 }
 
@@ -2536,8 +2569,9 @@ document.getElementById('addFoodForm').addEventListener('submit', function(e){
     const fat = document.getElementById('fFat').value;
     const fiber = document.getElementById('fFiber').value;
     const salt = document.getElementById('fSalt').value;
-    const unit = entryUnit;
+    const unit = entryUnit==='g'&&entryLiquid?'ml':entryUnit;
 
+    if(entryLiquid&&entryUnit==='item'&&!(parseLocaleNumber(document.getElementById('entryVolumeInput').value)>0)){showToast('Enter a positive serving volume in ml');return;}
     if(!name || cal === ''){
       document.getElementById(!name ? 'fName' : 'fCal').focus();
       return;
@@ -2583,6 +2617,7 @@ document.getElementById('addFoodForm').addEventListener('submit', function(e){
           ...currentEntries[idx],
           aiNotes:editAINotes.slice(-10),
           itemWeightG:editAIWeight||undefined,
+          liquid:entryLiquid||undefined,itemVolumeMl:entryLiquid?entryVolumeMl:undefined,
           productContext:editAIDrinkContext?.name===name?editAIDrinkContext.context:name===currentEntries[idx].name?currentEntries[idx].productContext:null,
           name,
           grams: amount,
@@ -2604,6 +2639,7 @@ document.getElementById('addFoodForm').addEventListener('submit', function(e){
     const entry = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),
       name,
+      liquid:entryLiquid||undefined,itemVolumeMl:entryLiquid?entryVolumeMl:undefined,
       grams: amount,
       ...per100g,
       calories: totals.calories,
@@ -2733,7 +2769,7 @@ function appendPreviousItemsPage(){
   list.insertAdjacentHTML('beforeend',page.map((entry,index)=>{
     const d=entry.data,macroBits=[];
     if(d.calories) macroBits.push(roundNum(d.calories)+' cal');
-    if(d.grams) macroBits.push(d.servingUnit==='item'?(d.grams+(d.grams===1?' item':' items')):d.grams+'g');
+    if(d.grams) macroBits.push(d.servingUnit==='item'?(d.grams+(scanLiquid(d)?(d.grams===1?' serving':' servings'):(d.grams===1?' item':' items'))):d.grams+(d.servingUnit==='ml'?'ml':'g'));
     return `<div class="previous-item-row-wrap"><button type="button" class="previous-item-row" data-previous-index="${start+index}" data-name="${escapeHtml(entry.name)}"><div class="previous-item-info"><div class="previous-item-name">${escapeHtml(entry.name)}</div><div class="previous-item-meta">${macroBits.join(' · ')}</div></div><div class="previous-item-count">${entry.count}×</div></button><button type="button" class="previous-item-delete" data-previous-index="${start+index}" aria-label="Remove from this list">×</button></div>`;
   }).join(''));
 }
@@ -3252,7 +3288,7 @@ function buildCsv(){
           dateStr,
           item.name || '',
           item.grams || '',
-          item.grams ? (item.servingUnit === 'item' ? 'items' : 'g') : '',
+          item.grams ? (item.servingUnit === 'item' ? 'items' : item.servingUnit==='ml'?'ml':'g') : '',
           item.calories || 0,
           item.protein || 0,
           item.carbs || 0,
@@ -4476,6 +4512,7 @@ function parsePhotoItems(text,photoCount){
       estimate.weightLabel='AI-estimated '+(item.is_prepared_meal?'whole portion':'visible item portion')+' (check before saving)';
       estimate.productContext={source:'Photo estimate, not a measured weight',estimatedPortionGrams:grams,weightIsEstimate:true};
     }
+    if(item.is_liquid===true){if(!(item.estimated_volume_ml>0)||!Number.isFinite(item.estimated_volume_ml))throw Error('AI did not provide a valid drink volume.');estimate.liquid=true;estimate.servingVolumeMl=item.estimated_volume_ml;estimate.productContext={...estimate.productContext,volumeIsEstimate:true};}
     const count=item.item_count===undefined?1:item.item_count;
     if(!Number.isInteger(count)||count<1)throw new Error('AI returned an invalid visible item count.');
     const kind=item.lookup_kind??'none',name=item.lookup_name??'',evidence=item.lookup_evidence??'';
@@ -4490,12 +4527,15 @@ async function requestPhotoEstimates(photos){
   itemSchema.properties.is_prepared_meal={type:'BOOLEAN'};
   itemSchema.properties.estimated_portion_grams={type:'NUMBER'};
   itemSchema.properties.item_count={type:'INTEGER'};
+  itemSchema.properties.is_liquid={type:'BOOLEAN'};
+  itemSchema.properties.estimated_volume_ml={type:'NUMBER'};
   itemSchema.properties.lookup_kind={type:'STRING',enum:['none','packaged','restaurant']};
   itemSchema.properties.lookup_name={type:'STRING'};
   itemSchema.properties.lookup_evidence={type:'STRING'};
-  itemSchema.required.push('photo_indices','is_prepared_meal','estimated_portion_grams','item_count','lookup_kind','lookup_name','lookup_evidence');
+  itemSchema.required.push('is_liquid','estimated_volume_ml','photo_indices','is_prepared_meal','estimated_portion_grams','item_count','lookup_kind','lookup_name','lookup_evidence');
   const schema={type:'OBJECT',properties:{items:{type:'ARRAY',items:itemSchema}},required:['items']};
   const prompt='Analyze these '+photos.length+' photos. Return strict JSON with an items array. '+
+    'For drinks only (not soup or sauce), set is_liquid=true and estimated_volume_ml to the total visible drink volume; the six nutrition fields named per_100g must represent PER100ML for these liquid entries. Estimate a visible glass/can/bottle volume when no label is readable and mark it approximate. Solid foods use is_liquid=false, estimated_volume_ml=0. '+
     'A prepared meal served together on ONE plate, bowl or food container must be ONE combined entry, including all its ingredients, sides, sauces and likely cooking oil. For example, mixed roasted vegetables in one container are one meal, not separate carrot, potato and onion entries. Give the combined meal a descriptive name. '+
     'For each prepared meal set is_prepared_meal=true and estimated_portion_grams to your best realistic estimate of the TOTAL visible edible portion weight. Its six per-100g nutrition values must describe the whole mixture in its estimated ingredient proportions; do not simply add per-100g values of individual ingredients. The app will multiply these values by portion grams to show whole-portion calories and macros immediately. This is a rough visual estimate, not a measurement. '+
     'Also identify products for a real nutrition lookup: lookup_kind=packaged only when a specific brand AND product/variant are legible or reliably identifiable on packaging; lookup_name must be a short brand plus exact product name, without guessed grams. lookup_evidence must describe the visible identifying text. Use lookup_kind=restaurant only when both the restaurant brand and exact menu item are explicitly identifiable (for example on a readable receipt or named wrapper). A logo or generic burger appearance does NOT identify a menu item; never assume every burger is a McDonald’s double cheeseburger. For an ordinary plate, homemade food, uncertain brand/variant or unidentifiable burger use lookup_kind=none, lookup_name="", lookup_evidence="". A prepared meal always uses none. Provide your normal clearly approximate nutrition as a fallback too. Do not claim your numbers came from an actual lookup; the app performs that separately. '+
@@ -4538,17 +4578,20 @@ function parseItemQuestionReply(text, unit = 'g'){
 }
 
 async function requestItemQuestion(question, item, amount, notes, unit = 'g', itemWeightG = null, photo = undefined){
+  if(scanLiquid(item)&&item.productContext?.alcohol&&scanVolume(item)>0)item={...item,productContext:{...item.productContext,alcohol:{...item.productContext.alcohol,servingVolumeMl:scanVolume(item)}}};
   if(typeof Alcohol!=='undefined'&&(Alcohol.correction(question,item)||(Array.isArray(photo)&&photo.length&&Alcohol.facts(item.name).recognized))){const images=Array.isArray(photo)?photo:photo?[photo]:null;const drink=await estimateTextFood(Alcohol.questionText(question,item),images,images?.length?Alcohol.labelRequest(question,item):undefined);if(drink.alcoholRecalculated){if(!Alcohol.explicitCount(Alcohol.questionText(question,item))&&unit==='item'&&Number(amount)>0)drink.quantity=String(amount);return {answer:drink.hint,nutrition:drink,grams:null,quantity:Number(drink.quantity),alcoholItem:drink};}}
+  const liquid=scanLiquid(item);
   const perItem = unit === 'item';
   const suffix = perItem ? 'per_item' : 'per_100g';
   const fields = ['calories','protein','carbs','fat','fiber','salt'].map(name=>`"${name}_${suffix}": number`).join(', ');
-  const prompt = 'Help with the selected food. One message may correct its name, ask a question, and ask for serving amount. ' +
+  const prompt = (liquid?'This is a drink. All base nutrition fields named per_100g in this JSON are PER100ML, not per100g. In base mode estimated_grams means consumed MILLILITRES. In item mode estimated_grams is optional physical grams per serving; never change volume from a gram estimate. One serving volume is '+scanVolume(item)+'ml. ':'')+'Help with the selected food. One message may correct its name, ask a question, and ask for serving amount. ' +
     'Selected nutrition basis: '+(perItem ? 'PER ITEM (one piece/serving), NOT per 100g' : 'PER 100 GRAMS')+'. Current item: '+JSON.stringify(item)+'. ' +
     'Current '+(perItem ? 'quantity of items' : 'serving grams')+': '+JSON.stringify(amount)+'. Weight of ONE item in grams, if known: '+JSON.stringify(itemWeightG)+'. ' +
     'Previous context: '+JSON.stringify(notes)+'. User message: '+JSON.stringify(question)+'. ' +
     'Respond ONLY with strict JSON: {"answer": string, "nutrition_update": null or {"food_name": string, '+fields+'}, "estimated_grams": null or number, "estimated_quantity": null or number}. ' +
     'Answer concisely. If values are missing, the user corrects the food, or asks to recalculate nutrition, provide ALL nutrition_update fields for the SELECTED BASIS. Otherwise use null and preserve existing values. ' +
     (perItem ? 'All nutrition is for ONE item, never the total for the current item quantity. Only set estimated_quantity when the user supplies or asks for a count; do NOT put grams in this field. estimated_grams is the weight of ONE item, not the total weight of all items. ' : 'All nutrition is per 100g. estimated_grams is the serving amount and must not be used as an item count. ') +
+    (liquid&&!perItem?'For this liquid the final override is PER100ML and estimated_grams is consumed ml; the legacy per_100g JSON keys do not mean mass. ':'')+
     'Weight/size requests need special care: identify the exact brand, product, variant and size; never substitute the weight of a generic sweet, miniature version or different product. Evidence priority: explicit user corrections and measurements, legible package weight and piece count, supplied database serving label, then a rough visual/typical estimate. Database servings may contain MULTIPLE pieces; a bag/net weight is not the weight of one piece. When both total grams and piece count are known, divide total grams by that count and explain the arithmetic. Never invent a piece count, package dimensions or a manufacturer value. A photo-estimated amount already in the item is NOT a verified weight. Do not assume a plate diameter is known unless provided; perspective, thickness, hollow space and food density make visual size uncertain. Millilitres are volume, not automatically grams. ' +
     'For weight-only questions preserve existing nutrition (nutrition_update=null) unless the user explicitly asks to change it. State the source or assumption in answer. Label estimates clearly, use sensible rounded grams and a plausible range when uncertain, and do not present remembered branded piece weights as verified facts. If a branded piece cannot be identified reliably and there is no useful scale/label, set estimated_grams=null and ask for package net weight plus piece count or a clearer label photo instead of confidently guessing a precise number. Do not claim you searched the web; no web search tool is available in this request. ' +
     'Only suggest a new amount or weight when asked for it. Use the attached photos only for the SELECTED food named in the current item. Other visible products are background context; never combine their nutrition with this food. Different angles or labels of the same food must not duplicate portions. Use the photo if attached. With only a food name, explain that weight is a typical portion estimate, not a measurement. If unknown, use null. Salt is grams of salt, not sodium milligrams. The user will explicitly review and apply changes.';
@@ -4630,9 +4673,9 @@ function revealScanItem(index){
 
 function addItem(fields){
   scanAddControlsExpanded=false;
-  multiPhotoItems.push(Object.assign({
+  multiPhotoItems.push(prepareScanLiquid(Object.assign({
     id: newItemId(), unit:'g', grams:'', quantity:'1', itemWeightG:'', thumbnail: null, source: 'text', photo: null, photos: null, query: null, notes: []
-  }, fields));
+  }, fields)));
   renderMultiPhotoList();
 }
 
@@ -4824,6 +4867,7 @@ async function estimateTextFood(description,photos=null,normalizationDescription
   const local=photos?.length?null:Alcohol.local(description);if(local)return local;
   const schema=TextFood.schema();schema.properties.alcohol=Alcohol.metadataSchema();schema.required.push('alcohol');
   const prompt='Estimate the food described by the user: '+JSON.stringify(description)+'. Return strict JSON matching the supplied schema. '+
+    'For a drink (not soup or sauce) set is_liquid=true and serving_volume_ml to the volume of ONE serving for item mode, or the consumed ml for g mode. For liquids only, unit=g is the internal base-mode code: nutrition numbers are PER100ML and estimated_weight_g is optional physical mass, never volume. If volume is unknown use item mode and estimate a clearly approximate serving volume. For solid foods is_liquid=false, serving_volume_ml=0. '+
     'Use unit="item" for countable foods such as one burger, sandwich, pizza, candy piece, can or clearly described serving. Default quantity to 1 if no count is stated; preserve an explicit count. All six nutrition numbers must be PER ONE ITEM, never the total for multiple items. '+
     'Use unit="g" for explicitly weighed food or bulk food without an identifiable portion; nutrition is PER 100G and estimated_weight_g is the total amount to eat, or 0 if unknown. With unit="item", estimated_weight_g is the weight of ONE item, or 0 if unknown; do not require a gram weight to return whole-item nutrition. '+
     'Use the exact brand, product and country when specified, but do not claim official or verified values from memory. You have no web search tool and cannot read links in this request. State assumptions in notes. Salt is grams of salt, not sodium milligrams. Return food_name, unit, quantity, estimated_weight_g, notes, calories, protein, carbs, fat, fiber and salt.';
@@ -4894,6 +4938,7 @@ async function prepareUploadImage(source){
 }
 function photoEstimateFields(item){
   const fields=itemFromEstimate(item.estimate),totalGrams=item.estimate.typicalWeightG;
+  if(item.estimate.liquid){fields.liquid=true;fields.liquidBasisReady=true;fields.servingVolumeMl=item.estimate.servingVolumeMl/item.itemCount;fields.grams=String(item.estimate.servingVolumeMl);return fields;}
   if(totalGrams>0)fields.itemWeightG=String(totalGrams/item.itemCount);
   setScanUnit(fields,'item');fields.quantity=String(item.itemCount);
   fields.hint+=' AI photo estimate, not verified label nutrition. One item means '+(item.itemCount>1?'one visible piece':'the visible meal/piece portion')+(totalGrams>0?' (approximately '+formatScanValue(totalGrams/item.itemCount)+'g)':' — enter its weight or per-item nutrition')+'.';
@@ -5176,10 +5221,12 @@ function renderMultiPhotoList(){
   list.innerHTML = '';
 
   multiPhotoItems.forEach(item=>{
+    prepareScanLiquid(item);
+    const liquid=scanLiquid(item);
     const unit = scanUnit(item);
     const amount = scanQuantity(item);
     const subtotalCal = Math.round(scanTotals([item]).calories);
-    const suffix = unit === 'item' ? 'item' : '100g';
+    const suffix = unit === 'item' ? (liquid?'serving':'item') : (liquid?'100ml':'100g');
     const row = document.createElement('div');
     row.className = 'multi-photo-item';
     row.innerHTML = `
@@ -5192,22 +5239,23 @@ function renderMultiPhotoList(){
           </div>
         </div>
         <div class="unit-toggle scan-unit-toggle">
-          <button type="button" class="unit-btn scan-unit-btn ${unit === 'g' ? 'active' : ''}" data-id="${item.id}" data-unit="g">Per 100g</button>
-          <button type="button" class="unit-btn scan-unit-btn ${unit === 'item' ? 'active' : ''}" data-id="${item.id}" data-unit="item">Per item</button>
+          <button type="button" class="unit-btn scan-unit-btn ${unit === 'g' ? 'active' : ''}" data-id="${item.id}" data-unit="g">${liquid?'Per 100ml':'Per 100g'}</button>
+          <button type="button" class="unit-btn scan-unit-btn ${unit === 'item' ? 'active' : ''}" data-id="${item.id}" data-unit="item">${liquid?'Per serving':'Per item'}</button>
         </div>
-        ${item.hint || unit === 'item' ? `<details class="multi-photo-hint scan-details">
+        ${item.hint || liquid || unit === 'item' ? `<details class="multi-photo-hint scan-details">
           <summary>${({official:'Official nutrition',barcode:'Product label data',photo:'AI photo estimate',text:'AI estimate',calculated:'Calculated estimate','label-photo':'AI label reading',manual:'Manual entry'})[item.source] || 'Nutrition'} · Details</summary>
           ${item.hint ? `<div>${escapeHtml(item.hint)}</div>` : ''}
-          ${unit === 'item' ? `<div class="scan-unit-note">${scanWeight(item) ? `One item uses ${scanWeight(item)}g. Check that this matches one piece or serving.` : 'Enter nutrition for one item, or ask AI. Per-100g values are kept separately; no weight is assumed.'}</div>` : ''}
+          ${unit === 'item' ? `<div class="scan-unit-note">${liquid ? `One serving = ${formatScanValue(scanVolume(item))}ml. Optional weight: ${scanWeight(item)?formatScanValue(scanWeight(item))+'g':'not set'}.` : scanWeight(item) ? `One item uses ${scanWeight(item)}g. Check that this matches one piece or serving.` : 'Enter nutrition for one item, or ask AI. Per-100g values are kept separately; no weight is assumed.'}</div>` : ''}
+          ${liquid?`<label for="scan-drink-weight-${item.id}">Optional weight per serving (g${item.productContext?.weightIsEstimate?' — estimated':''})</label><input id="scan-drink-weight-${item.id}" class="scan-drink-weight-input" data-id="${item.id}" type="text" inputmode="decimal" placeholder="Optional physical weight" value="${escapeHtml(formatScanValue(item.itemWeightG))}">`:''}
         </details>` : ''}
         <div class="multi-photo-macro-grid">
           <div class="multi-photo-grams-field">
-            <label for="scan-grams-${item.id}">${unit === 'item' ? 'Quantity (items)' : 'Grams'}</label>
-            <input id="scan-grams-${item.id}" type="text" inputmode="decimal" class="multi-photo-grams-input" data-id="${item.id}" placeholder="${unit === 'item' ? 'e.g. 2' : 'grams'}" value="${escapeHtml(String((unit === 'item' ? item.quantity : item.grams) ?? ''))}">
+            <label for="scan-grams-${item.id}">${unit === 'item' ? (liquid?'Quantity (servings)':'Quantity (items)') : (liquid?'Amount drunk (ml)':'Grams')}</label>
+            <input id="scan-grams-${item.id}" type="text" inputmode="decimal" class="multi-photo-grams-input" data-id="${item.id}" placeholder="${unit === 'item' ? 'e.g. 2' : (liquid?'ml':'grams')}" value="${escapeHtml(String((unit === 'item' ? item.quantity : item.grams) ?? ''))}">
           </div>
           ${unit === 'item' ? `<div class="multi-photo-grams-field">
-            <label for="scan-weight-${item.id}">Weight per item (g, optional${item.productContext?.weightIsEstimate?' — estimated':''})</label>
-            <input id="scan-weight-${item.id}" type="text" inputmode="decimal" class="scan-item-weight-input" data-id="${item.id}" placeholder="Optional — for unit conversion" value="${escapeHtml(String(item.itemWeightG ?? ''))}">
+            <label for="scan-weight-${item.id}">${liquid?'Volume per serving (ml)':`Weight per item (g, optional${item.productContext?.weightIsEstimate?' — estimated':''})`}</label>
+            <input id="scan-weight-${item.id}" type="text" inputmode="decimal" class="scan-item-weight-input" data-id="${item.id}" placeholder="Optional — for unit conversion" value="${escapeHtml(String((liquid?scanVolume(item):item.itemWeightG) ?? ''))}">
           </div>` : ''}
           <div>
             <label>Cal/${suffix}</label>
@@ -5280,13 +5328,18 @@ function renderMultiPhotoList(){
       updateMultiPhotoTotalDisplay();
     });
   });
+  list.querySelectorAll('.scan-drink-weight-input').forEach(input=>input.addEventListener('input',()=>{
+    const item=multiPhotoItems.find(item=>item.id===input.dataset.id);
+    if(item){setScanItemWeight(item,input.value);item.productContext={...item.productContext,weightIsEstimate:false};}
+  }));
   list.querySelectorAll('.scan-item-weight-input').forEach(input=>{
     input.addEventListener('input',()=>{
       const item = multiPhotoItems.find(i=>i.id === input.dataset.id);
       if(!item) return;
-      setScanItemWeight(item,input.value);
+      if(scanLiquid(item))setScanVolume(item,input.value);
+      else setScanItemWeight(item,input.value);
       const row = input.closest('.multi-photo-item');
-      row.querySelector('.scan-unit-note').textContent = scanWeight(item) ? `One item uses ${scanWeight(item)}g. Check that this matches one piece or serving.` : 'Enter nutrition for one item, or ask AI. No weight is assumed.';
+      row.querySelector('.scan-unit-note').textContent = scanLiquid(item)?`One serving = ${formatScanValue(scanVolume(item))}ml.`:scanWeight(item) ? `One item uses ${scanWeight(item)}g. Check that this matches one piece or serving.` : 'Enter nutrition for one item, or ask AI. No weight is assumed.';
       for(const field of SCAN_NUTRIENTS) row.querySelector('.mp-'+(field.key === 'calories' ? 'cal' : field.key)+'-input').value = formatScanValue(item[field.item]);
       refreshRowSubtotal(item.id);
       updateMultiPhotoTotalDisplay();
@@ -5365,7 +5418,7 @@ async function reanalyzeScanItem(id){
   item.reanalyzing = true;
   const request = showLoadingOverlay('Re-analyzing item…');
   const unit = scanUnit(item);
-  const snapshot = {name:item.name,unit,productContext:item.productContext||null};
+  const snapshot = {name:item.name,unit,liquid:scanLiquid(item),servingVolumeMl:scanVolume(item),productContext:item.productContext||null};
   for(const field of SCAN_NUTRIENTS) snapshot[field[unit]] = item[field[unit]];
   try{
     const reply = await requestItemQuestion('Re-analyze this existing food and recalculate its nutrition using this comment: '+comment,
@@ -5406,7 +5459,7 @@ function updateMultiPhotoTotalDisplay(){
     return;
   }
   const totals = computeMultiPhotoTotals();
-  const amounts = [totals.grams > 0 ? `${roundNum(totals.grams)}g` : '', totals.hasPerItem ? `${roundNum(totals.items)} items` : ''].filter(Boolean).join(' + ');
+  const amounts = [totals.ml > 0 ? `${roundNum(totals.ml)}ml` : '', totals.grams > 0 ? `${roundNum(totals.grams)}g` : '', totals.items>0 ? `${roundNum(totals.items)} items` : '',totals.servings>0 ? `${roundNum(totals.servings)} servings` : ''].filter(Boolean).join(' + ');
   totalBox.innerHTML = `Combined total: <span class="total-cal">${totals.calories} cal</span> · <span class="total-macros">P ${totals.protein}g · C ${totals.carbs}g · F ${totals.fat}g · Fiber ${totals.fiber}g · Salt ${totals.salt}g</span> (${amounts || 'no amount entered'} total)`;
 }
 
@@ -5419,16 +5472,17 @@ document.getElementById('multiPhotoUseBtn').addEventListener('click', ()=>{
   if(validation){ showToast(validation); return; }
   const totals = scanTotals(multiPhotoItems);
   const singleItem = multiPhotoItems.length === 1 && scanUnit(multiPhotoItems[0]) === 'item';
-  const useItems = totals.hasPerItem;
+  const singleLiquid=multiPhotoItems.length===1&&scanLiquid(multiPhotoItems[0]);
+  const useItems = totals.hasPerItem||(!singleLiquid&&totals.ml>0);
   const selected = singleItem ? multiPhotoItems[0] : null;
-  const amount = singleItem ? scanQuantity(selected) : (useItems ? 1 : totals.grams);
+  const amount = singleItem ? scanQuantity(selected) : (useItems ? 1 : singleLiquid?totals.ml:totals.grams);
   const scale = useItems ? amount : amount/100;
-  const names = multiPhotoItems.map(i=>useItems && !singleItem ? `${i.name} (${formatScanValue(scanQuantity(i))}${scanUnit(i) === 'item' ? ' items' : 'g'})` : i.name);
+  const names = multiPhotoItems.map(i=>useItems && !singleItem ? `${i.name} (${formatScanValue(scanQuantity(i))}${scanUnit(i) === 'item' ? (scanLiquid(i)?' servings':' items') : (scanLiquid(i)?'ml':'g')})` : i.name);
   const name = names.length > 3
     ? names.slice(0,3).join(', ') + ' + ' + (names.length - 3) + ' more'
     : names.join(', ');
-  const entry = {id:newItemId(),name,grams:amount,servingUnit:useItems ? 'item' : 'g'};
-  if(multiPhotoItems.length===1){const source=multiPhotoItems[0];entry.productContext=source.productContext||null;entry.aiNotes=(source.notes||[]).slice(-10);if(scanWeight(source)>0)entry.itemWeightG=scanWeight(source);}
+  const entry = {id:newItemId(),name,grams:amount,servingUnit:useItems ? 'item' : singleLiquid?'ml':'g'};
+  if(multiPhotoItems.length===1){const source=multiPhotoItems[0];entry.productContext=source.productContext||null;if(scanLiquid(source)){entry.liquid=true;entry.itemVolumeMl=scanVolume(source);entry.itemWeightG=scanWeight(source)||undefined;}entry.aiNotes=(source.notes||[]).slice(-10);if(scanWeight(source)>0)entry.itemWeightG=scanWeight(source);}
   // Save directly without changing an unfinished manual entry or an item being edited.
   // Keep precise per-unit nutrition; round only the displayed/saved serving totals.
   for(const field of SCAN_NUTRIENTS){
@@ -5467,7 +5521,7 @@ function showPhotoResult(result){
   body.innerHTML = `
     <div class="photo-result-name">${escapeHtml(result.name)}</div>
     <div class="photo-result-note">${escapeHtml(result.note || 'Ask a question or correct the food below, then review and tap Update item.')}</div>
-    <div class="photo-result-note">Values per ${pendingItemUnit === 'item' ? 'item' : '100g'}</div>
+    <div class="photo-result-note">Values per ${pendingItemUnit === 'item' ? (scanLiquid(result)?'serving':'item') : (scanLiquid(result)?'100ml':'100g')}</div>
     <div class="photo-result-macros">
       <div>Cal<span>${roundNum(values.calories)}</span></div>
       <div>Prot<span>${roundNum(values.protein)}g</span></div>
@@ -5477,7 +5531,7 @@ function showPhotoResult(result){
       <div>Salt<span>${roundNum(values.salt)}g</span></div>
     </div>
     <div class="photo-result-note" id="photoServingEstimate">${pendingItemAmount !== null && pendingItemAmount !== ''
-      ? `${pendingAmountSuggested ? 'Suggested amount' : (pendingItemUnit === 'item' ? 'Quantity' : 'Serving size')}: ${escapeHtml(pendingItemAmount)}${pendingItemUnit === 'item' ? ' items' : 'g'}. ${pendingAmountSuggested ? 'Review and apply with Update item.' : 'Edit the amount in the main item row, or ask AI below.'}`
+      ? `${pendingAmountSuggested ? 'Suggested amount' : (pendingItemUnit === 'item' ? 'Quantity' : 'Serving size')}: ${escapeHtml(pendingItemAmount)}${pendingItemUnit === 'item' ? (scanLiquid(result)?' servings':' items') : (scanLiquid(result)?'ml':'g')}. ${pendingAmountSuggested ? 'Review and apply with Update item.' : 'Edit the amount in the main item row, or ask AI below.'}`
       : 'Enter an amount in the main item row, or ask AI below.'}
       ${pendingItemUnit === 'item' && pendingItemWeightG ? ` Weight per item: ${escapeHtml(String(pendingItemWeightG))}g${pendingWeightSuggested ? ' (AI estimate)' : ''}.` : ''}</div>
   `;
@@ -5522,7 +5576,7 @@ function openItemEditor(id){
   lastPhotoMimeType = item.photo ? item.photo.mime : null;
   lastTextQuery = item.photo ? null : (item.query || item.name);
   refinementNotes = (item.notes || []).slice();
-  const snapshot = {name:item.name,unit:pendingItemUnit,productContext:item.productContext||null};
+  const snapshot = {name:item.name,unit:pendingItemUnit,liquid:scanLiquid(item),servingVolumeMl:scanVolume(item),productContext:item.productContext||null};
   for(const field of SCAN_NUTRIENTS) snapshot[field[pendingItemUnit]] = item[field[pendingItemUnit]];
   showPhotoResult(snapshot);renderModalCorrectionPhotos();
 }
@@ -5576,12 +5630,12 @@ document.getElementById('photoAskBtn').addEventListener('click', async ()=>{
   input.blur();
   try{
     const selected=multiPhotoItems.find(i=>i.id===target);
-    const reply = await requestItemQuestion(question, {...lastPhotoResult,productContext:selected?.productContext||null}, pendingItemAmount, refinementNotes.slice(), pendingItemUnit, pendingItemWeightG,photos.length?photos:null);
+    const reply = await requestItemQuestion(question, {...lastPhotoResult,liquid:selected?scanLiquid(selected):false,servingVolumeMl:selected?scanVolume(selected):0,productContext:selected?.productContext||null}, pendingItemAmount, refinementNotes.slice(), pendingItemUnit, pendingItemWeightG,photos.length?photos:null);
     if(session !== itemEditorSession || target !== resultEditTarget||(selected?.correctionPhotoVersion||0)!==photoVersion)return;
     if(reply.alcoholItem){pendingItemUnit='item';pendingItemAmount=reply.alcoholItem.quantity;pendingItemWeightG=null;pendingWeightSuggested=false;}
     if(reply.nutrition){
       if(reply.nutrition.name !== lastPhotoResult.name && reply.grams === null){pendingItemWeightG = null;pendingWeightSuggested = false;}
-      lastPhotoResult = reply.nutrition;
+      lastPhotoResult = reply.alcoholItem?reply.nutrition:{...reply.nutrition,liquid:selected?scanLiquid(selected):false,servingVolumeMl:selected?scanVolume(selected):0};
       if(reply.photoCorrection){lastPhotoResult.photoCorrection=reply.photoCorrection;lastPhotoResult.hint='AI correction from attached photos — review the label transcription and estimates.';}
       pendingNutritionChanged = true;
     }

@@ -34,7 +34,10 @@
     else if(p.serving_quantity_unit==='g')add('serving',num(p.serving_quantity),'g','label serving (check piece count)');
     // Volume is supported only through explicit per-serving nutrient values;
     // never turn millilitres into a fabricated gram weight.
-    if(/\d\s*ml\b/i.test(servingText)&&num(p.serving_quantity)>0)add('volume',num(p.serving_quantity),'ml','labelled liquid serving');
+    const vm=servingText.match(/(\d+(?:[.,]\d+)?)\s*ml\b/i);
+    if(vm)add('volume',num(p.serving_quantity)||num(vm[1]),'ml','labelled liquid serving');
+    const packMl=quantity.match(/^(\d+(?:[.,]\d+)?)\s*(ml|l)\b/i);
+    if(packMl)add('volume',num(packMl[1])*(packMl[2].toLowerCase()==='l'?1000:1),'ml','whole bottle/can');
     return result.sort((a,b)=>a.unit.localeCompare(b.unit)||a.amount-b.amount);
   }
   function normalizedProduct(p){return {...p,brands:Array.isArray(p.brands)?p.brands.map(b=>b.replace(/^[a-z]{2}:/,'')).join(', '):p.brands||''};}
@@ -76,15 +79,16 @@
       if(key==='energy-kcal'){if(per100===null&&num(n['energy-kj_100g']??n.energy_100g)!==null)per100=num(n['energy-kj_100g']??n.energy_100g)/4.184;if(perServing===null&&num(n['energy-kj_serving']??n.energy_serving)!==null)perServing=num(n['energy-kj_serving']??n.energy_serving)/4.184;}
       if(key==='salt'){if(per100===null&&num(n.sodium_100g)!==null)per100=num(n.sodium_100g)*2.5;if(perServing===null&&num(n.sodium_serving)!==null)perServing=num(n.sodium_serving)*2.5;}
       const sq=num(p.serving_quantity),servingUnit=p.serving_quantity_unit||(/\d\s*ml\b/i.test(p.serving_size||'')?'ml':'g');
-      const value=perServing!==null&&sq>0&&servingUnit===portion.unit?perServing*portion.amount/sq:portion.unit==='g'&&per100!==null?per100*portion.amount/100:null;
+      const value=perServing!==null&&sq>0&&servingUnit===portion.unit?perServing*portion.amount/sq:(portion.unit==='g'||portion.unit==='ml')&&per100!==null?per100*portion.amount/100:null;
       if(value===null){item[field+'PerItem']='';missing.push(key);}else item[field+'PerItem']=value;
-      item[field+'Per100']=portion.unit==='g'&&per100!==null?per100:'';
+      item[field+'Per100']=(portion.unit==='g'||portion.unit==='ml')&&per100!==null?per100:'';
     }
     if(item.calPerItem==='')throw Error('This label has no usable calories for the selected portion. Try another record, your barcode, or an AI estimate.');
     if(portion.unit==='g'){
       item.unit='g';item.grams=String(portion.amount);
       for(const [,field] of fields) if(item[field+'Per100']==='' && item[field+'PerItem']!=='') item[field+'Per100']=item[field+'PerItem']*100/portion.amount;
     }
+    if(portion.unit==='ml'){item.liquid=true;item.servingVolumeMl=portion.amount;}
     const pieces=labelledPieces(p);
     if(pieces && portion.unit==='g' && portion.kind==='serving' && Math.abs(portion.amount-pieces.grams)<0.01){
       item.itemWeightG=String(pieces.pieceGrams);

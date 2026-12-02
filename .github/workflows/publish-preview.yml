@@ -1,4 +1,4 @@
-name: Visible missing barcode notice
+name: Drink nutrition per100ml and per serving
 
 on:
   push:
@@ -134,15 +134,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-barcode-notice-debug.apk
-          sha256sum daily-intake-barcode-notice-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-liquid-units-debug.apk
+          sha256sum daily-intake-liquid-units-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Missing barcodes display a Barcode not found notice with an OK button over the active Scan food dialog, in addition to its inline status. OK and Android Back dismiss the notice and return to Scan food. Numeric/string404 HTTP status and numeric/string0 database status are recognized consistently. No AI offer or fallback is introduced. Existing food records and update signing retained.
+          Identified drinks use Per100ml / Per serving, including editable serving volume and optional physical grams under Details. Conversions preserve the consumed amount and calories; volume edits preserve concentration. Alcohol uses ml rather than estimated gram mass. Liquid barcode portions and explicit AI/photo liquid metadata use these controls. Solid foods retain grams/items. No guessing liquid status from product names alone.
 
-          Automated tests passed. Mocked native scanner/native HTTP browser checks verified string status0 and string404 responses, visible top-of-stack notice, OK returns to Scan food, no food added and no AI requests. No physical-device test performed.
+          Saving and editing preserve an explicit ml basis, liquid metadata and serving volume. Mixed food/drink totals do not add grams to ml. Current and monthly views and CSV show ml/servings. Existing records are preserved; known legacy drink mass entries convert only in the edit draft. AI and density estimates remain approximate. See docs/LIQUID-UNITS.md.
+
+          All automated test files passed, including new liquid-unit cases. Browser checks cover30ml50% spirit totals, mode conversion, serving volume changes, save/reload/log editing, photo milk volume, mixed food/drink totals, packaged-food regression, reviewed Ask AI log edits and320/390px widths. No paid live AI requests or physical-device testing. Keeps existing local data and update signing.
           NOTES
-          if gh release view barcode-notice-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload barcode-notice-preview-2026-12-02 daily-intake-barcode-notice-debug.apk SHA256SUMS --clobber
+          if gh release view liquid-units-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload liquid-units-preview-2026-12-02 daily-intake-liquid-units-debug.apk SHA256SUMS --clobber
           else
-            gh release create barcode-notice-preview-2026-12-02 daily-intake-barcode-notice-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Visible missing barcode notice' --notes-file release-notes.md --prerelease --latest=false
+            gh release create liquid-units-preview-2026-12-02 daily-intake-liquid-units-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Drink nutrition per100ml and per serving' --notes-file release-notes.md --prerelease --latest=false
           fi
