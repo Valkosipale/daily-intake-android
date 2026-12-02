@@ -1,4 +1,4 @@
-name: Match photo products to nutrition labels
+name: Simplify product and portion menus
 
 on:
   push:
@@ -134,17 +134,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-photo-labels-debug.apk
-          sha256sum daily-intake-photo-labels-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-simple-products-debug.apk
+          sha256sum daily-intake-simple-products-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Photo AI recognition now triggers real product-label searches for identifiable packaged foods. Searches for multiple recognized products run in parallel; the user confirms each exact product and portion in sequence. Full barcode label data then replaces the AI nutrition guess. Source and portion remain visible. Ordinary plates stay one AI-estimated meal. Generic burgers are never defaulted to McDonald's double-cheeseburger values.
+          Simplifies product lookup into product/pack-size choice followed by clear portion choices. Standard exact-name matches rank before variants. Duplicate portions and matching product/size records no longer flood the main list; alternate barcode records remain accessible under Label details. Country, brand and barcode metadata is hidden there by default. Different variants and pack sizes remain distinct.
 
-          Supported identified restaurant products use existing official Finnish restaurant lookups with serving confirmation. Unknown restaurants and unidentified foods remain labelled estimates. Use photo estimate reuses the first AI result without a second paid request. No-match and network failures are clearly labelled unverified. Cancel skips a product; parent cancellation prevents late additions. Search/full-record portion disagreements require reconfirmation. Label data is crowd-sourced and matching sizes/variants must be checked.
+          Portion choices use short labels such as Whole packet 50g and One piece 25g. Back returns to product selection. Conflicting pack weights below the record's serving weight are not offered as whole packs; valid serving choices remain available. Unambiguous single portions can import directly. All chooser menus initially show eight results, with Show more and filtering for the rest. Existing dark/gold design, photo label lookup, restaurant lookup and user data are retained.
 
-          All 123 automated tests passed. Browser checks cover actual photo response parsing and lookup schema, confirmed label values replacing an estimate, explicit fallback without another AI request, whole-meal estimates, unavailable matches, cancellation, and existing typed-name, barcode and official restaurant flows. No paid live AI request was made. Retains previous features, local user data, per-item imports and the update signing key. See docs/RESTAURANT-LOOKUP.md for sources and limitations.
+          All 126 automated tests passed. Browser checks cover compact Twix selection, standard product ranking, duplicate alternatives, hidden metadata, eight-result pagination and filtering, Back between stages, 246 kcal whole-packet save, 320/390px layouts, existing photo label/fallback flows, and official restaurant lookup. No paid live AI request was made. Uses the existing update signing key. See docs/RESTAURANT-LOOKUP.md for sources and limitations.
           NOTES
-          if gh release view photo-labels-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload photo-labels-preview-2026-12-02 daily-intake-photo-labels-debug.apk SHA256SUMS --clobber
+          if gh release view simple-products-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload simple-products-preview-2026-12-02 daily-intake-simple-products-debug.apk SHA256SUMS --clobber
           else
-            gh release create photo-labels-preview-2026-12-02 daily-intake-photo-labels-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Photo recognition with confirmed product nutrition' --notes-file release-notes.md --prerelease --latest=false
+            gh release create simple-products-preview-2026-12-02 daily-intake-simple-products-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Simpler product and portion menus' --notes-file release-notes.md --prerelease --latest=false
           fi

@@ -4621,7 +4621,7 @@ function itemFromEstimate(result){
   };
 }
 
-async function chooseLabelPortion(product,session,photoMode=false,forceChoice=false){
+async function chooseLabelPortion(product,session,photoMode=false,forceChoice=false,backToProducts=false){
   const portions=PackagedFood.options(product);
   if(!portions.length){
     const draft=itemFromEstimate(mapOffProduct(product,product.code));
@@ -4631,8 +4631,8 @@ async function chooseLabelPortion(product,session,photoMode=false,forceChoice=fa
   }
   let portion=portions[0];
   if(portions.length>1||forceChoice){
-    const list=PackagedFood.candidates([product]);
-    const selected=await chooseRestaurantMatch(list,'packaged','Choose what ONE item means: a whole packet, a piece or a label serving.',()=>scanPhotoSessionActive(session),photoMode?'Use photo estimate':'Use AI estimate');
+    const list=PackagedFood.candidates([product]).map(row=>({...row,name:PackagedFood.portionName(row.portion)}));
+    const selected=await chooseRestaurantMatch(list,'packaged','Choose what ONE item means: a whole packet, a piece or a label serving.',()=>scanPhotoSessionActive(session),photoMode?'Use photo estimate':'Use AI estimate',{title:'Choose portion',description:(product.product_name||'Product')+' — choose how much counts as one item.',cancelLabel:backToProducts?'Back':'Cancel'});
     if(!selected)return null;
     if(selected.estimate){if(photoMode)return {useAI:true};if(!requireAIKey())return null;return estimateTextFood(product.product_name||product.brands||'packaged food');}
     portion=selected.portion;
@@ -4641,17 +4641,22 @@ async function chooseLabelPortion(product,session,photoMode=false,forceChoice=fa
 }
 async function lookupPackagedFood(description,request,session,preloadedChoices,photoMode=false){
   const choices=preloadedChoices??await PackagedFood.search(description,readRestaurantPublic);
-  if(!isLoadingRequestActive(request)||!scanPhotoSessionActive(session))return null;
-  const selected=await chooseRestaurantMatch(choices,'packaged',choices.length?'Choose the correct variant and what ONE item means.':'No usable matching product label found. Try the barcode or choose an AI estimate.',()=>isLoadingRequestActive(request)&&scanPhotoSessionActive(session),photoMode?'Use photo estimate':'Use AI estimate');
-  if(!selected||selected.estimate)return selected?.estimate?{useAI:true}:null;
-  const product=await fetchOffProduct(selected.code);
-  if(!product||String(product.code)!==selected.code)throw Error('Selected product label could not be verified by barcode.');
-  const options=PackagedFood.options(product);
-  let portion=options.find(p=>p.kind===selected.portion?.kind&&p.unit===selected.portion?.unit&&p.amount===selected.portion?.amount);
-  const result=portion?PackagedFood.toItem(product,portion):await chooseLabelPortion(product,session,photoMode,true);
-  if(!result)return null;
-  const count=description.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x\s*)?(?=[a-zA-Zh])/);if(count&&Number(count[1].replace(',','.'))>0)result.quantity=count[1].replace(',','.');
-  return result;
+  const active=()=>isLoadingRequestActive(request)&&scanPhotoSessionActive(session);
+  const products=PackagedFood.products(choices,description);
+  while(active()){
+    const selected=await chooseRestaurantMatch(products,'packaged','',active,photoMode?'Use photo estimate':'Use AI estimate',{title:'Choose product',description:products.length?'Choose your product and pack size. Open Food Facts label data.':'No matching label found. Try the barcode or use an estimate.'});
+    if(!selected||selected.estimate)return selected?.estimate?{useAI:true}:null;
+    const product=await fetchOffProduct(selected.code);
+    if(!active())return null;
+    if(!product||String(product.code)!==selected.code)throw Error('Selected product label could not be verified by barcode.');
+    const current=PackagedFood.products(PackagedFood.candidates([product]),description)[0];
+    const result=await chooseLabelPortion(product,session,photoMode,current?.name!==selected.name,true);
+    if(!active())return null;
+    if(!result)continue;
+    const count=description.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x\s*)?(?=[a-zA-Zh])/);if(count&&Number(count[1].replace(',','.'))>0)result.quantity=count[1].replace(',','.');
+    return result;
+  }
+  return null;
 }
 
 async function addBarcodeToMulti(rawCode){
@@ -4683,24 +4688,38 @@ function closeRestaurantChoice(value=null){
 function renderRestaurantChoices(){
   const list=document.getElementById('restaurantMatchList');list.replaceChildren();
   const query=document.getElementById('restaurantMatchSearch').value.toLowerCase();
-  const rows=(restaurantChoice?.items||[]).filter(item=>[item.name,...(item.aliases||[])].join(' ').toLowerCase().includes(query));
-  for(const item of rows){const button=document.createElement('button');button.type='button';button.className='backup-btn';button.style.cssText='display:block;width:100%;margin-bottom:8px;white-space:normal;text-align:left;';button.textContent=item.name;button.addEventListener('click',()=>closeRestaurantChoice(item));list.appendChild(button);}
-  if(!rows.length){const empty=document.createElement('p');empty.className='body-note';empty.textContent='No matching portion. Try a shorter name or choose an AI estimate.';list.appendChild(empty);}
+  const matches=item=>[item.name,...(item.aliases||[]),item.details||''].join(' ').toLowerCase().includes(query);
+  const rows=(restaurantChoice?.items||[]).filter(item=>matches(item)||(item.alternatives||[]).some(matches));
+  const limit=restaurantChoice?.limit||8;
+  const addButton=(item,parent)=>{const button=document.createElement('button');button.type='button';button.className='backup-btn';button.style.cssText='display:block;width:100%;margin-bottom:8px;white-space:normal;text-align:left;';button.textContent=item.name;button.addEventListener('click',()=>closeRestaurantChoice(item));parent.appendChild(button);};
+  for(const item of rows.slice(0,limit)){
+    addButton(item,list);
+    if(item.details||item.alternatives?.length){
+      const details=document.createElement('details');details.className='body-note';details.style.cssText='margin:-3px 0 12px;padding:0 10px;';
+      const summary=document.createElement('summary');summary.textContent=item.alternatives?.length?'Label details / other records ('+(item.alternatives.length+1)+')':'Label details';details.appendChild(summary);
+      const info=document.createElement('p');info.textContent=item.details||'';details.appendChild(info);
+      for(const alt of item.alternatives||[])addButton({...alt,name:alt.details||alt.name},details);
+      if(query&&(item.alternatives||[]).some(matches)&&!matches(item))details.open=true;
+      list.appendChild(details);
+    }
+  }
+  if(rows.length>limit){const more=document.createElement('button');more.type='button';more.className='backup-btn';more.style.cssText='width:100%;margin-bottom:8px;';more.textContent='Show more products ('+(rows.length-limit)+')';more.addEventListener('click',()=>{restaurantChoice.limit=limit+8;renderRestaurantChoices();});list.appendChild(more);}
+  if(!rows.length){const empty=document.createElement('p');empty.className='body-note';empty.textContent='No match. Try a shorter name or use an estimate.';list.appendChild(empty);}
 }
-function chooseRestaurantMatch(items,chain,message,isActive=()=>true,estimateLabel='Use AI estimate'){
+function chooseRestaurantMatch(items,chain,message,isActive=()=>true,estimateLabel='Use AI estimate',presentation={}){
   closeRestaurantChoice();
   return new Promise(resolve=>{
-    const pending={items,resolve};restaurantChoice=pending;
+    const pending={items,resolve,limit:8};restaurantChoice=pending;
+    document.getElementById('restaurantMatchCancelBtn').textContent=presentation.cancelLabel||'Cancel';
     document.getElementById('restaurantMatchEstimateBtn').textContent=estimateLabel;
-    document.getElementById('restaurantMatchTitle').textContent=chain==='packaged'?'Choose product and portion':'Choose official menu item';
+    document.getElementById('restaurantMatchTitle').textContent=presentation.title||(chain==='packaged'?'Choose product and portion':'Choose official menu item');
     document.getElementById('restaurantMatchSearch').value='';
-    document.getElementById('restaurantMatchDescription').textContent=(message||'Choose the exact Finnish product and size.')+(chain==='packaged'?' Open Food Facts is crowd-sourced label data. Match the size, variant and barcode to your package.':chain==='subway'?' Subway values are published reference recipes. Most subs are 15 cm; sauces, extra cheese and custom changes may need separate entries.':' Standard recipe values; custom changes may differ.');
+    document.getElementById('restaurantMatchDescription').textContent=presentation.description??((message||'Choose the exact Finnish product and size.')+(chain==='packaged'?' Open Food Facts is crowd-sourced label data. Match the size and variant to your package.':chain==='subway'?' Subway values are reference recipes. Most subs are 15 cm; sauces, extra cheese and custom changes may differ.':' Standard recipe values; custom changes may differ.'));
     renderRestaurantChoices();
-    // Let the loading dialog enter the shared stack before opening its child.
     requestAnimationFrame(()=>{if(restaurantChoice!==pending)return;if(!isActive()){closeRestaurantChoice();return;}document.getElementById('restaurantMatchOverlay').classList.add('show');});
   });
 }
-document.getElementById('restaurantMatchSearch').addEventListener('input',renderRestaurantChoices);
+document.getElementById('restaurantMatchSearch').addEventListener('input',()=>{if(restaurantChoice)restaurantChoice.limit=8;renderRestaurantChoices();});
 document.getElementById('restaurantMatchCancelBtn').addEventListener('click',()=>closeRestaurantChoice());
 document.getElementById('restaurantMatchEstimateBtn').addEventListener('click',()=>closeRestaurantChoice({estimate:true}));
 document.getElementById('restaurantMatchOverlay').addEventListener('click',event=>{if(event.target.id==='restaurantMatchOverlay')closeRestaurantChoice();});

@@ -19,7 +19,8 @@
     const explicit=servingText.match(/(\d+(?:[.,]\d+)?)\s*(?:pieces?|bars?|pcs?|kpl)\b/i),sg=servingText.match(/(\d+(?:[.,]\d+)?)\s*g\b/i);
     if(explicit&&sg)add('piece',num(sg[1])/num(explicit[1]),'g','one labelled piece/bar');
     const net=p.product_quantity_unit==='g'?num(p.product_quantity):quantity.match(/^(\d+(?:[.,]\d+)?)\s*g\b/i)?.[1];
-    add('pack',num(net)||(multi?Number(multi[1])*num(multi[2]):null),'g','whole pack'+(quantity?' ('+quantity+')':''));
+    const pack=num(net)||(multi?Number(multi[1])*num(multi[2]):null),servingG=sg?num(sg[1]):p.serving_quantity_unit==='g'?num(p.serving_quantity):null;
+    if(!servingG||pack>=servingG)add('pack',pack,'g','whole pack'+(quantity?' ('+quantity+')':''));
     if(sg)add('serving',num(sg[1]),'g','label serving'+(explicit?'':' (may include several pieces)'));
     else if(p.serving_quantity_unit==='g')add('serving',num(p.serving_quantity),'g','label serving (check piece count)');
     // Volume is supported only through explicit per-serving nutrient values;
@@ -28,11 +29,33 @@
     return result;
   }
   function normalizedProduct(p){return {...p,brands:Array.isArray(p.brands)?p.brands.map(b=>b.replace(/^[a-z]{2}:/,'')).join(', '):p.brands||''};}
+  function portionName(portion){
+    if(!portion)return 'Enter portion weight';
+    const title={pack:'Whole packet',piece:'One piece',serving:'One serving',volume:'One serving'}[portion.kind]||'One serving';
+    return title+' · '+portion.amount+portion.unit;
+  }
+  function details(p){
+    const countries=p.countries||p.countries_tags||[];
+    return ['Open Food Facts (crowd-sourced)',p.brands,Array.isArray(countries)?countries.map(c=>c.replace(/^en:/,'').replace(/-/g,' ')).join(', '):countries,'Barcode '+p.code].filter(Boolean).join(' · ');
+  }
   function candidates(hits){
     return hits.filter(p=>p&&!p.obsolete&&/^\d{8,14}$/.test(String(p.code))&&String(p.product_name||'').trim()).flatMap(raw=>{
-      const p=normalizedProduct(raw),countries=(p.countries||[]).map(c=>c.replace(/^en:/,'').replace(/-/g,' ')).slice(0,3).join(', '),portions=options(p),base=[p.product_name,p.brands].filter(Boolean).join(' · ');
-      return (portions.length?portions:[null]).map(portion=>({chain:'packaged',name:base+' — '+(portion?portion.label+', '+portion.amount+portion.unit:'portion not yet specified')+(countries?' · '+countries:'')+' · '+p.code,aliases:[p.product_name,p.brands],code:String(p.code),portion,product:p}));
+      const p=normalizedProduct(raw),portions=options(p);
+      return (portions.length?portions:[null]).map(portion=>({chain:'packaged',name:p.product_name+' — '+portionName(portion),details:details(p),aliases:[p.product_name,p.brands,String(p.code)],code:String(p.code),portion,product:p}));
     });
+  }
+  function products(choices,description){
+    const codes=new Set(),groups=new Map(),q=query(description)?.text||'';
+    for(const choice of choices){
+      if(codes.has(choice.code))continue;codes.add(choice.code);
+      const p=choice.product,opts=options(p),size=opts.find(o=>o.kind==='pack')||opts.find(o=>o.kind==='serving')||opts[0];
+      const sizeText=size?size.amount+size.unit+(size.kind==='pack'?'':' serving'):'Size not listed';
+      const title=String(p.product_name).trim(),key=norm(title)+'|'+sizeText;
+      const row={...choice,portion:null,name:title+' · '+sizeText,aliases:[...choice.aliases,p.quantity||''],details:details(p)};
+      if(!groups.has(key))groups.set(key,{...row,alternatives:[]});else groups.get(key).alternatives.push(row);
+    }
+    const score=row=>{const title=norm(row.product.product_name);return (title===q?0:title.startsWith(q)?1:2)*1000+title.length;};
+    return [...groups.values()].sort((a,b)=>score(a)-score(b));
   }
   function toItem(product,portion){
     const p=normalizedProduct(product),n=p.nutriments||{},fields=[['energy-kcal','cal'],['proteins','protein'],['carbohydrates','carbs'],['fat','fat'],['fiber','fiber'],['salt','salt']],missing=[];
@@ -62,5 +85,5 @@
     const words=q.text.split(' ');
     return candidates(hits.filter(p=>words.every(w=>norm((p.product_name||'')+' '+(p.brands||[])).includes(w))));
   }
-  const api={query,options,candidates,toItem,search};root.PackagedFood=api;if(typeof module==='object')module.exports=api;
+  const api={query,options,candidates,products,portionName,toItem,search};root.PackagedFood=api;if(typeof module==='object')module.exports=api;
 })(typeof window==='object'?window:globalThis);
