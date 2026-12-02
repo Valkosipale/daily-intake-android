@@ -2234,7 +2234,7 @@ let editAIRequestVersion=0,editAINotes=[],editAIWeight=null,editAIDrinkContext=n
 function resetEditAI(item){
   editAIRequestVersion++;
   editAINotes=item&&Array.isArray(item.aiNotes)?item.aiNotes.slice(-10):[];
-  editAIWeight=item?.itemWeightG||null;editAIDrinkContext=null;editAIPhotos=[];editAIPhotoSession++;renderLogCorrectionPhotos();
+  editAIWeight=item?.itemWeightG||(item?.productContext?.selectedPortion?.unit==='g'?Number(item.productContext.selectedPortion.amount):null);editAIDrinkContext=null;editAIPhotos=[];editAIPhotoSession++;renderLogCorrectionPhotos();
   document.getElementById('editAIPanel').hidden=!item;
   document.getElementById('editAIQuestion').value='';
   document.getElementById('editAIAnswer').textContent='';
@@ -2268,6 +2268,7 @@ function enterEditMode(item){
   document.getElementById('formEyebrow').textContent = 'Edit food';
   document.getElementById('addBtn').textContent = 'Save changes';
   document.getElementById('cancelEditBtn').style.display = 'inline';
+  if(unit==='item' && editAIWeight>0 && item.productContext?.selectedPortion?.unit==='g') switchEntryUnit('g');
   updateServingPreview();
   const nameField = document.getElementById('fName');
   if(typeof nameField.scrollIntoView === 'function'){
@@ -2449,8 +2450,30 @@ function setEntryUnit(unit){
   updateServingPreview();
 }
 
-document.getElementById('unitGramsBtn').addEventListener('click', ()=>setEntryUnit('g'));
-document.getElementById('unitItemBtn').addEventListener('click', ()=>setEntryUnit('item'));
+function switchEntryUnit(unit){
+  if(unit===entryUnit)return;
+  const amount=parseLocaleNumber(document.getElementById('fGrams').value);
+  const weight=Number(editAIWeight);
+  if(weight>0){
+    const scale=unit==='item'?weight/100:100/weight;
+    for(const id of ['fCal','fProtein','fCarbs','fFat','fFiber','fSalt']){
+      const input=document.getElementById(id);
+      if(input.value!=='')input.value=formatScanValue(parseLocaleNumber(input.value)*scale);
+    }
+    document.getElementById('fGrams').value=amount>0?formatScanValue(unit==='item'?amount/weight:amount*weight):'';
+  }else if(amount>0){
+    // There is no safe gram conversion for an item with unknown weight.
+    if(entryUnit==='item'){showToast('Item weight is unknown. Add its weight with Ask AI before converting to grams.');return;}
+    editAIWeight=amount;
+    for(const id of ['fCal','fProtein','fCarbs','fFat','fFiber','fSalt']){
+      const input=document.getElementById(id);if(input.value!=='')input.value=formatScanValue(parseLocaleNumber(input.value)*amount/100);
+    }
+    document.getElementById('fGrams').value='1';
+  }
+  setEntryUnit(unit);
+}
+document.getElementById('unitGramsBtn').addEventListener('click', ()=>switchEntryUnit('g'));
+document.getElementById('unitItemBtn').addEventListener('click', ()=>switchEntryUnit('item'));
 
 function updateServingPreview(){
   const preview = document.getElementById('servingPreview');

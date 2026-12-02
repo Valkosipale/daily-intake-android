@@ -72,6 +72,10 @@
       item[field+'Per100']=portion.unit==='g'&&per100!==null?per100:'';
     }
     if(item.calPerItem==='')throw Error('This label has no usable calories for the selected portion. Try another record, your barcode, or an AI estimate.');
+    if(portion.unit==='g'){
+      item.unit='g';item.grams=String(portion.amount);
+      for(const [,field] of fields) if(item[field+'Per100']==='' && item[field+'PerItem']!=='') item[field+'Per100']=item[field+'PerItem']*100/portion.amount;
+    }
     item.productContext.missingNutrients=missing;
     if(missing.length)item.hint+=' Not listed: '+missing.join(', ')+'. Blank values are unknown, not confirmed zero.';
     return item;

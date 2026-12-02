@@ -1,4 +1,4 @@
-name: Compact food nutrition details
+name: Package grams and item conversion
 
 on:
   push:
@@ -134,15 +134,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-compact-details-debug.apk
-          sha256sum daily-intake-compact-details-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-package-units-debug.apk
+          sha256sum daily-intake-package-units-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Food explanations and portion notes are collapsed under a Details toggle. A short source label and estimated-weight marker remain visible. Tap Details to review the full assumptions and calculation. Existing nutrition values, editing and local user data are unchanged.
+          Packaged foods with a known gram portion default to Per 100g with the selected bag/portion weight filled in. Per-item nutrition and one-item weight remain available. Logged-food editor toggles now convert nutrition and amount together, preserving the consumed portion. Existing packaged item entries open in grams when their saved portion weight is known. Unknown item weights are not guessed.
 
-          Automated tests and focused browser checks cover the existing features and collapsed/expanded details, editable item weights and narrow layouts.
+          Automated tests passed, including a 70g bag round trip. Browser checks verified existing-entry editing, 70g/one bag switching, half-bag quantity and saved calories/weight. Retains local data and update signing key.
           NOTES
-          if gh release view compact-details-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload compact-details-preview-2026-12-02 daily-intake-compact-details-debug.apk SHA256SUMS --clobber
+          if gh release view package-units-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload package-units-preview-2026-12-02 daily-intake-package-units-debug.apk SHA256SUMS --clobber
           else
-            gh release create compact-details-preview-2026-12-02 daily-intake-compact-details-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Compact food nutrition details' --notes-file release-notes.md --prerelease --latest=false
+            gh release create package-units-preview-2026-12-02 daily-intake-package-units-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Package grams and item conversion' --notes-file release-notes.md --prerelease --latest=false
           fi
