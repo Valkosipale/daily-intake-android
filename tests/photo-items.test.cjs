@@ -44,3 +44,11 @@ test('photo item count separates identical pieces from total estimated mass',()=
  assert.equal(setup().parsePhotoItems(JSON.stringify({items:[food('Plate',[1],100)]}),1)[0].itemCount,1);
  for(const count of [0,-1,1.5,'2',null])assert.throws(()=>setup().parsePhotoItems(JSON.stringify({items:[{...input,item_count:count}]}),2));
 });
+
+test('recognition metadata enables packaged lookup but never redirects a prepared plate',()=>{
+ const recognized={...food('Haribo Pico-Balla',[1],340),lookup_kind:'packaged',lookup_name:'Haribo Pico-Balla',lookup_evidence:'HARIBO Pico-Balla on bag'};
+ const item=setup().parsePhotoItems(JSON.stringify({items:[recognized]}),1)[0];assert.equal(item.lookup.name,'Haribo Pico-Balla');assert.equal(item.lookup.kind,'packaged');
+ const plate={...recognized,is_prepared_meal:true,estimated_portion_grams:350};assert.equal(setup().parsePhotoItems(JSON.stringify({items:[plate]}),1)[0].lookup,null);
+ assert.equal(setup().parsePhotoItems(JSON.stringify({items:[{...recognized,lookup_evidence:''}]}),1)[0].lookup,null);
+ assert.throws(()=>setup().parsePhotoItems(JSON.stringify({items:[{...recognized,lookup_kind:'unknown'}]}),1));
+});

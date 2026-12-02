@@ -1,4 +1,4 @@
-name: Label lookup and per-item food imports
+name: Match photo products to nutrition labels
 
 on:
   push:
@@ -134,19 +134,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-packaged-items-debug.apk
-          sha256sum daily-intake-packaged-items-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-photo-labels-debug.apk
+          sha256sum daily-intake-photo-labels-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Adds free, key-free Open Food Facts product-name search for packaged foods such as Snickers and Twix. Choose the correct product, country variant, barcode and package/serving size; the full selected barcode record is then fetched before import. Open Food Facts is crowd-sourced label data, clearly distinguished from official restaurant data and AI estimates. No-match and failed lookups do not silently become AI guesses.
+          Photo AI recognition now triggers real product-label searches for identifiable packaged foods. Searches for multiple recognized products run in parallel; the user confirms each exact product and portion in sequence. Full barcode label data then replaces the AI nutrition guess. Source and portion remain visible. Ordinary plates stay one AI-estimated meal. Generic burgers are never defaulted to McDonald's double-cheeseburger values.
 
-          Selected products import as Per item, quantity 1. Published per-serving values are preferred to scaling rounded per-100g data. Multipacks explicitly distinguish a piece from the whole packet. Barcode imports use the same portion logic. Missing nutrients stay unknown/blank. Volume is not treated as gram weight. Photos default to item count and estimated weight per piece; a whole prepared plate remains one combined meal portion. AI/photo measurements remain estimates.
+          Supported identified restaurant products use existing official Finnish restaurant lookups with serving confirmation. Unknown restaurants and unidentified foods remain labelled estimates. Use photo estimate reuses the first AI result without a second paid request. No-match and network failures are clearly labelled unverified. Cancel skips a product; parent cancellation prevents late additions. Search/full-record portion disagreements require reconfirmation. Label data is crowd-sourced and matching sizes/variants must be checked.
 
-          Existing official Finnish McDonald's, Burger King and Subway imports are retained. Other restaurants may have crowd-sourced label records but are not claimed to have official integrations. Generic foods and ordinary AI correction questions retain their AI flow. Explicit label reanalysis is available with product: followed by the product name.
-
-          All 114 automated tests passed. Browser checks verified Snickers 50g 240 kcal without an AI key, Twix whole pack 246 kcal versus one finger 123 kcal, per-item barcode import, portion cancellation, photo count and mass conversion, and the existing official restaurant flows. Public label snapshots were retrieved on 2 December 2026; actual variants may differ. No paid live AI request was made. Retains previous features and the update signing key. See docs/RESTAURANT-LOOKUP.md for sources and limitations.
+          All 123 automated tests passed. Browser checks cover actual photo response parsing and lookup schema, confirmed label values replacing an estimate, explicit fallback without another AI request, whole-meal estimates, unavailable matches, cancellation, and existing typed-name, barcode and official restaurant flows. No paid live AI request was made. Retains previous features, local user data, per-item imports and the update signing key. See docs/RESTAURANT-LOOKUP.md for sources and limitations.
           NOTES
-          if gh release view packaged-items-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload packaged-items-preview-2026-12-02 daily-intake-packaged-items-debug.apk SHA256SUMS --clobber
+          if gh release view photo-labels-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload photo-labels-preview-2026-12-02 daily-intake-photo-labels-debug.apk SHA256SUMS --clobber
           else
-            gh release create packaged-items-preview-2026-12-02 daily-intake-packaged-items-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Product label lookup and per-item food imports' --notes-file release-notes.md --prerelease --latest=false
+            gh release create photo-labels-preview-2026-12-02 daily-intake-photo-labels-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Photo recognition with confirmed product nutrition' --notes-file release-notes.md --prerelease --latest=false
           fi

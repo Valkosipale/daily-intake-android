@@ -35,3 +35,12 @@ A selected pack, labelled serving or explicitly counted multipack piece imports 
 Fixtures `off-snickers.json` (EAN 5000159461122) and `off-twix.json` (EAN 5000159461849) are relevant fields from public Open Food Facts snapshots retrieved 2 December 2026. They verify the source's rounded serving values (Snickers 50g: 240 kcal; Twix 25g: 123 kcal, whole packet: 246 kcal). These examples do not assert that every size/country variant has the same nutrition.
 
 Photo imports now use a count and total estimated mass, converted to per-item entry: e.g. two identical visible 22g sweets use quantity 2, weight per item 22g. A whole prepared plate remains one combined meal portion. Multiple angles do not imply extra servings. Photos and AI-generated weights remain estimates, not verified product measurements.
+
+
+## Photo recognition and nutrition lookup
+
+Photo responses now include a lookup kind, exact product name and visible identifying evidence. A prepared meal always bypasses label lookup and remains one AI-estimated meal. A generic burger is not mapped to a restaurant menu product. Restaurant recognition requires an identifiable restaurant **and** named menu product, with explicit confirmation of the official serving before importing.
+
+After AI recognition, packaged-food searches run concurrently, then each matching product/portion is confirmed in sequence through the existing selector. The selected full barcode record replaces AI nutrition, retaining its label provenance and attached temporary photos for follow-up questions. Photo-estimated mass never overwrites the selected label portion. If the search index and full record disagree on portion, the current full-record portion requires fresh confirmation. A selected packet/serving is one item; users can change its count before saving.
+
+Use photo estimate reuses the already-generated AI result; it does not make another paid AI call. Cancel skips that product. Parent cancellation/session changes discard pending drafts and late responses. No match or network failure keeps a prominently labelled unverified photo estimate with the reason and a barcode-check suggestion. No source match is claimed in those cases. A selected label is crowd-sourced Open Food Facts data, not a guarantee of an exact manufacturer measurement. Other restaurants without supported official adapters remain estimates. No new dependency or API key is required for label lookups.
