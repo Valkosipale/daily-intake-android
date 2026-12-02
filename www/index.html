@@ -4673,7 +4673,14 @@ async function chooseLabelPortion(product,session,photoMode=false,forceChoice=fa
     const list=PackagedFood.candidates([product]).map(row=>({...row,name:PackagedFood.portionName(row.portion)}));
     const selected=await chooseRestaurantMatch(list,'packaged','Choose what ONE item means: a whole packet, a piece or a label serving.',()=>scanPhotoSessionActive(session),photoMode?'Use photo estimate':'Use AI estimate',{title:'Choose portion',description:(product.product_name||'Product')+' — choose how much counts as one item.',cancelLabel:backToProducts?'Back':'Cancel'});
     if(!selected)return null;
-    if(selected.estimate){if(photoMode)return {useAI:true};if(!requireAIKey())return null;return estimateTextFood(product.product_name||product.brands||'packaged food');}
+    if(selected.estimate){
+      if(photoMode)return {useAI:true};
+      if(!requireAIKey())return null;
+      const estimate=await estimateTextFood(product.product_name||product.brands||'packaged food');
+      estimate.source=estimate.source||'text';
+      estimate.hint='AI estimate — not the scanned product label. Weight and nutrition may differ from your package. '+(estimate.hint||'');
+      return estimate;
+    }
     portion=selected.portion;
   }
   return PackagedFood.toItem(product,portion);
@@ -4713,7 +4720,7 @@ async function addBarcodeToMulti(rawCode){
   let fields;
   try{fields=await chooseLabelPortion(result.labelProduct,session);}catch(error){showErrorModal(error.message,'Product portion unavailable');return false;}
   if(!fields||!scanPhotoSessionActive(session))return false;
-  addItem({...fields,source:'barcode',query:result.name,barcode:code});
+  addItem({...fields,source:fields.source||'barcode',query:result.name,barcode:code});
   revealScanItem(index);
   return true;
 }
