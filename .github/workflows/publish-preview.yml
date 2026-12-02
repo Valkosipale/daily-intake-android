@@ -1,4 +1,4 @@
-name: Add photos to re-analysis and estimate drink weights
+name: Compact food nutrition details
 
 on:
   push:
@@ -134,19 +134,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-reanalysis-photos-debug.apk
-          sha256sum daily-intake-reanalysis-photos-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-compact-details-debug.apk
+          sha256sum daily-intake-compact-details-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Adds Attach photo to every scan-card re-analysis, scan pencil and logged-food pencil Ask AI. Reuses Camera/Photo library, supports multiple attached pictures with previews/removal, and allows photo-only requests. Photos stay attached to the selected item rather than creating another food, and are not saved with the food log. Existing Update/Save review steps and entry identity are retained. Cancellation/session guards reject late camera, picker and AI results.
+          Food explanations and portion notes are collapsed under a Details toggle. A short source label and estimated-weight marker remain visible. Tap Details to review the full assumptions and calculation. Existing nutrition values, editing and local user data are unchanged.
 
-          Optional drink grams are filled using an explicitly estimated alcohol-water density table at20C, with ABV-aware interpolation and mixture contraction.30ml50% estimates27.9g;30ml40% estimates28.44g. Higher strength weighs less for the same volume. Sugar and other ingredients can change actual density, so weights are marked estimated and remain editable. Existing volume-based calorie calculations and UK pint defaults are retained.
-
-          Alcohol label corrections send attached photos even for an item previously calculated locally. A newly read ABV can replace an old guess. Readable label kcal can override formula totals, with its nutrition basis preserved and no second addition of alcohol calories. Contradictory/invalid label values are refused. Transcriptions and density-based weights still need review.
-
-          All173 automated tests passed. Mocked browser checks verified camera and multi-file gallery on all three surfaces, image isolation/counts, photo-only requests, preview/removal, no log image persistence, cancellation, same entry ID, corrected40% label replacing an old50% estimate, label calories once, approximate weights and320/390px layouts. No paid live AI request was made. No physical-device camera test was performed. Retains previous features, local user data and update signing key. See docs/ALCOHOL-CALCULATIONS.md.
+          Automated tests and focused browser checks cover the existing features and collapsed/expanded details, editable item weights and narrow layouts.
           NOTES
-          if gh release view reanalysis-photos-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload reanalysis-photos-preview-2026-12-02 daily-intake-reanalysis-photos-debug.apk SHA256SUMS --clobber
+          if gh release view compact-details-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload compact-details-preview-2026-12-02 daily-intake-compact-details-debug.apk SHA256SUMS --clobber
           else
-            gh release create reanalysis-photos-preview-2026-12-02 daily-intake-reanalysis-photos-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Re-analysis label photos and ABV-aware drink weights' --notes-file release-notes.md --prerelease --latest=false
+            gh release create compact-details-preview-2026-12-02 daily-intake-compact-details-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Compact food nutrition details' --notes-file release-notes.md --prerelease --latest=false
           fi

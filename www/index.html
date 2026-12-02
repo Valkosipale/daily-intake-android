@@ -467,6 +467,8 @@ body{
   line-height:1.4;
   margin:-1px 0 6px;
 }
+.scan-details summary{cursor:pointer;color:var(--ink-soft);padding:4px 0;}
+.scan-details[open] summary{margin-bottom:5px;}
 .multi-photo-side{
   display:flex;
   flex-direction:column;
@@ -5138,8 +5140,11 @@ function renderMultiPhotoList(){
           <button type="button" class="unit-btn scan-unit-btn ${unit === 'g' ? 'active' : ''}" data-id="${item.id}" data-unit="g">Per 100g</button>
           <button type="button" class="unit-btn scan-unit-btn ${unit === 'item' ? 'active' : ''}" data-id="${item.id}" data-unit="item">Per item</button>
         </div>
-        ${item.hint ? `<div class="multi-photo-hint">${escapeHtml(item.hint)}</div>` : ''}
-        ${unit === 'item' ? `<div class="multi-photo-hint scan-unit-note">${scanWeight(item) ? `One item uses ${scanWeight(item)}g. Check that this matches one piece or serving.` : 'Enter nutrition for one item, or ask AI. Per-100g values are kept separately; no weight is assumed.'}</div>` : ''}
+        ${item.hint || unit === 'item' ? `<details class="multi-photo-hint scan-details">
+          <summary>${({official:'Official nutrition',barcode:'Product label data',photo:'AI photo estimate',text:'AI estimate',calculated:'Calculated estimate','label-photo':'AI label reading',manual:'Manual entry'})[item.source] || 'Nutrition'} · Details</summary>
+          ${item.hint ? `<div>${escapeHtml(item.hint)}</div>` : ''}
+          ${unit === 'item' ? `<div class="scan-unit-note">${scanWeight(item) ? `One item uses ${scanWeight(item)}g. Check that this matches one piece or serving.` : 'Enter nutrition for one item, or ask AI. Per-100g values are kept separately; no weight is assumed.'}</div>` : ''}
+        </details>` : ''}
         <div class="multi-photo-macro-grid">
           <div class="multi-photo-grams-field">
             <label for="scan-grams-${item.id}">${unit === 'item' ? 'Quantity (items)' : 'Grams'}</label>
