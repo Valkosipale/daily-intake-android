@@ -1,4 +1,4 @@
-name: Simplify historical daily burn details
+name: Import official restaurant servings
 
 on:
   push:
@@ -134,15 +134,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-history-details-debug.apk
-          sha256sum daily-intake-history-details-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-restaurant-items-debug.apk
+          sha256sum daily-intake-restaurant-items-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Shows Saved daily burn as the primary figure for historical dates. Moves the saved-versus-recalculated comparison and source explanation into How it's calculated instead of repeating them in the main panel. When values differ, a brief visible note explains that the breakdown is recalculated while historical totals keep the saved value.
+          Adds a key-free official importer for Finnish McDonald's product URLs, reading the same public per-serving nutrition data as the website. The linked Tuplajuustohampurilainen currently imports as Per item, quantity 1, 462 kcal and 179.8 g, with its official per-item macros. Exact Double Cheeseburger name aliases also use the Finnish official page. Other countries are not silently substituted.
 
-          Browser checks at 320px and 390px verify the primary saved total, folded comparison, correct expand/collapse, explanation when draft activity changes and no horizontal overflow. Saved estimates, balances and calibration progress remain intact. Includes all previous features and the update signing key.
+          Paste a supported link into Barcode or Food to add it, or into an existing item's Re-analyze comment to replace its estimated values without adding a duplicate. Official source failures show an error rather than silently presenting AI guesses as official data. This does not require an AI key or a paid AI request. Other restaurant links are explicitly unsupported.
+
+          General text descriptions now ask for per-item nutrition for countable foods such as one burger or sandwich, defaulting to quantity 1 when no count is provided; a gram weight is not required for the total. Explicitly weighed food can still use per100g values. These AI estimates are labelled as unverified, separate from official imports.
+
+          All 101 automated tests passed. Browser checks verified official link import, visible 462-kcal total, save as one item, no AI request for official data, generic item estimates without grams and same-ID re-analysis. Public live data was fetched and validated; tests use a documented offline snapshot. No paid live AI request was made. Includes previous features and retains the update signing key.
           NOTES
-          if gh release view history-details-preview-2026-12-01 >/dev/null 2>&1; then
-            gh release upload history-details-preview-2026-12-01 daily-intake-history-details-debug.apk SHA256SUMS --clobber
+          if gh release view restaurant-items-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload restaurant-items-preview-2026-12-02 daily-intake-restaurant-items-debug.apk SHA256SUMS --clobber
           else
-            gh release create history-details-preview-2026-12-01 daily-intake-history-details-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Cleaner historical daily burn details' --notes-file release-notes.md --prerelease --latest=false
+            gh release create restaurant-items-preview-2026-12-02 daily-intake-restaurant-items-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Official Finnish restaurant nutrition and whole-item estimates' --notes-file release-notes.md --prerelease --latest=false
           fi

@@ -1775,6 +1775,8 @@ body{
 
 <script src="tdee.js"></script>
 <script src="tdee-local.js"></script>
+<script src="restaurant-food.js"></script>
+<script src="text-food.js"></script>
 <script src="food-weight-context.js"></script>
 <script src="openai.js"></script>
 <script src="scan-units.js"></script>
@@ -4608,27 +4610,42 @@ async function addBarcodeToMulti(rawCode){
   return true;
 }
 
+// The same public, key-free source used by the official Finnish restaurant site.
+async function readRestaurantPublic(url){
+  const Http=window.Capacitor?.Plugins?.CapacitorHttp;
+  if(Http?.get){
+    const response=await Http.get({url,headers:{Accept:'text/html, application/json'},connectTimeout:12000,readTimeout:20000});
+    if(response.status<200||response.status>=300)throw new Error('Official restaurant source returned HTTP '+response.status+'.');
+    return response.data;
+  }
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+  try{const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw new Error('Official restaurant source returned HTTP '+response.status+'.');return await response.text();}
+  finally{clearTimeout(timer);}
+}
+async function estimateTextFood(description){
+  const prompt='Estimate the food described by the user: '+JSON.stringify(description)+'. Return strict JSON matching the supplied schema. '+
+    'Use unit="item" for countable foods such as one burger, sandwich, pizza, candy piece, can or clearly described serving. Default quantity to 1 if no count is stated; preserve an explicit count. All six nutrition numbers must be PER ONE ITEM, never the total for multiple items. '+
+    'Use unit="g" for explicitly weighed food or bulk food without an identifiable portion; nutrition is PER 100G and estimated_weight_g is the total amount to eat, or 0 if unknown. With unit="item", estimated_weight_g is the weight of ONE item, or 0 if unknown; do not require a gram weight to return whole-item nutrition. '+
+    'Use the exact brand, product and country when specified, but do not claim official or verified values from memory. You have no web search tool and cannot read links in this request. State assumptions in notes. Salt is grams of salt, not sodium milligrams. Return food_name, unit, quantity, estimated_weight_g, notes, calories, protein, carbs, fat, fiber and salt.';
+  return withRetry(async()=>{const result=await callAIRaw([{text:prompt}],true,TextFood.schema());return TextFood.parse(result.text);},1);
+}
 async function addTextToMulti(description){
   const session=multiPhotoSession;
-  if(!requireAIKey()) return false;
-  const loadingRequest = showLoadingOverlay('Getting estimate…');
-  let result;
+  let official;
+  try{official=RestaurantFood.source(description);}catch(error){showErrorModal(error.message,'Official restaurant import');return false;}
+  if(!official&&/https?:\/\//i.test(description)){showErrorModal('Official link imports currently support Finnish McDonald’s product pages. For other foods, enter a food description for an AI estimate or add the nutrition manually.','Unsupported restaurant link');return false;}
+  if(!official&&!requireAIKey())return false;
+  const loadingRequest=showLoadingOverlay(official?'Reading official nutrition…':'Getting estimate…');
   try{
-    // null = no photo. Asking about weight ("... macros and weight") also returns a typical weight.
-    result = await requestMacroEstimate('The user describes this food: "' + description + '". Identify it and estimate its nutrition.', '', null);
-  }catch(e){
-    if(!isLoadingRequestActive(loadingRequest)||!scanPhotoSessionActive(session)) return false;
-    console.error('Gemini query failed', e);
-    hideLoadingOverlay(loadingRequest);
-    showErrorModal((e && e.message) ? e.message : 'Unknown error');
+    const result=official?await RestaurantFood.lookup(description,readRestaurantPublic):await estimateTextFood(description);
+    if(!isLoadingRequestActive(loadingRequest)||!scanPhotoSessionActive(session))return false;
+    const index=multiPhotoItems.length;
+    addItem({...result,query:description});
+    revealScanItem(index);return true;
+  }catch(error){
+    if(isLoadingRequestActive(loadingRequest)&&scanPhotoSessionActive(session))showErrorModal(error.message||String(error),official?'Official nutrition unavailable':'Food estimate failed');
     return false;
-  }
-  if(!isLoadingRequestActive(loadingRequest)||!scanPhotoSessionActive(session)) return false;
-  hideLoadingOverlay(loadingRequest);
-  const index=multiPhotoItems.length;
-  addItem(Object.assign(itemFromEstimate(result), {source: 'text', query: description}));
-  revealScanItem(index);
-  return true;
+  }finally{hideLoadingOverlay(loadingRequest);}
 }
 
 function scanPhotoSessionActive(session){
@@ -5017,6 +5034,19 @@ async function reanalyzeScanItem(id){
   if(!item || item.reanalyzing) return;
   const comment = (item.reanalyzeComment || '').trim();
   if(!comment){showToast('Type a comment or correction first');return;}
+  let officialUrl;
+  try{officialUrl=RestaurantFood.source(comment);}catch(error){showErrorModal(error.message,'Official restaurant import');return;}
+  if(officialUrl){
+    item.reanalyzing=true;const request=showLoadingOverlay('Reading official nutrition…');
+    try{
+      const result=await RestaurantFood.lookup(comment,readRestaurantPublic);
+      if(!isLoadingRequestActive(request)||!multiPhotoItems.includes(item))return;
+      const quantity=scanUnit(item)==='item'&&scanQuantity(item)>0&&!/^\s*\d/.test(comment)?item.quantity:result.quantity;
+      Object.assign(item,result,{quantity,notes:[...(item.notes||[]),comment],reanalyzeComment:'',reanalyzeAnswer:'Updated from the official Finnish restaurant page.'});
+      renderMultiPhotoList();
+    }catch(error){if(isLoadingRequestActive(request)&&multiPhotoItems.includes(item))showErrorModal(error.message,'Official nutrition unavailable');}
+    finally{item.reanalyzing=false;hideLoadingOverlay(request);}return;
+  }
   if(!requireAIKey()) return;
   item.reanalyzing = true;
   const request = showLoadingOverlay('Re-analyzing item…');

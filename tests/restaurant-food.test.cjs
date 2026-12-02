@@ -1,0 +1,16 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const R=require('../www/restaurant-food.js'),T=require('../www/text-food.js');const official=require('./fixtures/mcd-fi-double-cheeseburger.json');
+const url='https://www.mcdonalds.com/fi/fi-fi/tuote/tuplajuustohampurilainen.html';
+test('official Finnish restaurant values are per item, not per100g or a guessed serving',()=>{
+ const item=R.mapProduct(official,url);assert.equal(item.unit,'item');assert.equal(item.quantity,'1');assert.equal(item.calPerItem,462);assert.equal(item.calPer100,257);assert.equal(item.proteinPerItem,27);assert.equal(item.carbsPerItem,31);assert.equal(item.fatPerItem,25);assert.equal(item.fiberPerItem,2.5);assert.equal(item.saltPerItem,2.3);assert.equal(item.itemWeightG,'179.8');assert.equal(item.productContext.url,url);
+});
+test('official page lookup uses the page identifier and preserves explicit quantity',async()=>{
+ const requests=[];const item=await R.lookup('2 '+url,async u=>{requests.push(u);return requests.length===1?'<div data-site-country="FI" data-product-id="200060">':official});assert.equal(item.quantity,'2');assert.match(requests[1],/country=FI&language=fi&showLiveData=true&item=200060/);
+ await assert.rejects(R.lookup(url,async u=>u===url?'<div data-site-country="FI" data-product-id="999">':official),/does not match/);
+});
+test('only supported official links or exact named aliases get official lookup',()=>{
+ assert.equal(R.source("McDonald's Double Cheeseburger"),url);assert.equal(R.source('2 x McDonalds Double Cheeseburgers'),url);assert.equal(R.source('Double cheeseburger'),null);assert.equal(R.source("McDonald's USA Double Cheeseburger"),null);assert.equal(R.source(url.replace('mcdonalds.com','mcdonalds.com.evil.example')),null);assert.throws(()=>R.source('https://www.mcdonalds.com/us/en-us/product/double-cheeseburger.html'),/Finnish/);
+});
+test('incomplete official data fails rather than being filled with invented zeros',()=>{const data=JSON.parse(JSON.stringify(official));data.item.nutrient_facts.nutrient=data.item.nutrient_facts.nutrient.filter(n=>n.nutrient_name_id!=='salt');assert.throws(()=>R.mapProduct(data,url),/missing salt/)});
+const food={food_name:'One burger',unit:'item',quantity:1,estimated_weight_g:0,notes:'Approximate recipe.',calories:450,protein:25,carbs:32,fat:24,fiber:2,salt:2};
+test('AI text descriptions can provide complete per-item nutrition without requiring grams',()=>{const item=T.parse(JSON.stringify(food));assert.equal(item.unit,'item');assert.equal(item.quantity,'1');assert.equal(item.calPerItem,450);assert.equal(item.itemWeightG,'');assert.match(item.hint,/not verified/);const two=T.parse(JSON.stringify({...food,quantity:2}));assert.equal(two.calPerItem,450);assert.equal(two.quantity,'2')});
+test('weighed AI food stays per100g and invalid/incomplete quantities cannot become zero-calorie entries',()=>{const item=T.parse(JSON.stringify({...food,unit:'g',estimated_weight_g:150}));assert.equal(item.grams,'150');assert.equal(item.calPer100,450);for(const override of [{quantity:0},{unit:'total'},{calories:null},{salt:-1},{estimated_weight_g:'180'}])assert.throws(()=>T.parse(JSON.stringify({...food,...override})))});
