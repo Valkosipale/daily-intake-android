@@ -425,6 +425,8 @@ body{
 .tdee-detail-row{display:flex;justify-content:space-between;gap:12px;text-align:left;padding:5px 0;border-bottom:1px solid var(--hair);}
 .tdee-balance-value{color:var(--ink);}
 .body-tdee .tdee-balance{margin:6px 0 12px;}
+.restaurant-match-box{height:86vh;height:min(640px,86dvh);max-height:86dvh;overflow:hidden;}
+.restaurant-match-box > .data-title,.restaurant-match-box > .data-desc,.restaurant-match-box > .data-actions{flex-shrink:0;}
 .tdee-calculation{margin-top:12px;padding-top:8px;border-top:1px solid var(--hair);text-align:left;}
 .tdee-calculation summary{cursor:pointer;color:var(--ink);}
 .tdee-detail-row strong{text-align:right;font-weight:400;color:var(--ink);flex-shrink:0;max-width:50%;}
@@ -1543,6 +1545,19 @@ body{
   </div>
 </div>
 
+<div class="data-overlay" id="restaurantMatchOverlay">
+  <div class="data-box restaurant-match-box">
+    <div class="data-title">Choose official menu item</div>
+    <p class="data-desc" id="restaurantMatchDescription"></p>
+    <input type="text" id="restaurantMatchSearch" class="api-key-input" placeholder="Filter menu items" autocomplete="off" style="flex-shrink:0;margin-bottom:10px;">
+    <div id="restaurantMatchList" style="flex:1;overflow-y:auto;min-height:0;overscroll-behavior:contain;"></div>
+    <div class="data-actions">
+      <button type="button" id="restaurantMatchCancelBtn" class="secondary">Cancel</button>
+      <button type="button" id="restaurantMatchEstimateBtn" class="primary">Use AI estimate</button>
+    </div>
+  </div>
+</div>
+
 <div class="data-overlay" id="photoSourceOverlay">
   <div class="data-box">
     <div class="data-title">Photos</div>
@@ -1775,6 +1790,7 @@ body{
 
 <script src="tdee.js"></script>
 <script src="tdee-local.js"></script>
+<script src="restaurant-catalog.js"></script>
 <script src="restaurant-food.js"></script>
 <script src="text-food.js"></script>
 <script src="food-weight-context.js"></script>
@@ -4610,6 +4626,44 @@ async function addBarcodeToMulti(rawCode){
   return true;
 }
 
+let restaurantCatalogClient=null,restaurantChoice=null;
+function closeRestaurantChoice(value=null){
+  document.getElementById('restaurantMatchOverlay').classList.remove('show');
+  const pending=restaurantChoice;restaurantChoice=null;
+  if(pending)pending.resolve(value);
+}
+function renderRestaurantChoices(){
+  const list=document.getElementById('restaurantMatchList');list.replaceChildren();
+  const query=document.getElementById('restaurantMatchSearch').value.toLowerCase();
+  const rows=(restaurantChoice?.items||[]).filter(item=>[item.name,...(item.aliases||[])].join(' ').toLowerCase().includes(query));
+  for(const item of rows){const button=document.createElement('button');button.type='button';button.className='backup-btn';button.style.cssText='display:block;width:100%;margin-bottom:8px;white-space:normal;text-align:left;';button.textContent=item.name;button.addEventListener('click',()=>closeRestaurantChoice(item));list.appendChild(button);}
+  if(!rows.length){const empty=document.createElement('p');empty.className='body-note';empty.textContent='No matching official portion. Try a shorter name or choose an AI estimate.';list.appendChild(empty);}
+}
+function chooseRestaurantMatch(items,chain,message,isActive=()=>true){
+  closeRestaurantChoice();
+  return new Promise(resolve=>{
+    const pending={items,resolve};restaurantChoice=pending;
+    document.getElementById('restaurantMatchSearch').value='';
+    document.getElementById('restaurantMatchDescription').textContent=(message||'Choose the exact Finnish product and size.')+(chain==='subway'?' Subway values are published reference recipes. Most subs are 15 cm; sauces, extra cheese and custom changes may need separate entries.':' Standard recipe values; custom changes may differ.');
+    renderRestaurantChoices();
+    // Let the loading dialog enter the shared stack before opening its child.
+    requestAnimationFrame(()=>{if(restaurantChoice!==pending)return;if(!isActive()){closeRestaurantChoice();return;}document.getElementById('restaurantMatchOverlay').classList.add('show');});
+  });
+}
+document.getElementById('restaurantMatchSearch').addEventListener('input',renderRestaurantChoices);
+document.getElementById('restaurantMatchCancelBtn').addEventListener('click',()=>closeRestaurantChoice());
+document.getElementById('restaurantMatchEstimateBtn').addEventListener('click',()=>closeRestaurantChoice({estimate:true}));
+document.getElementById('restaurantMatchOverlay').addEventListener('click',event=>{if(event.target.id==='restaurantMatchOverlay')closeRestaurantChoice();});
+async function lookupRestaurantFood(description,request,session){
+  const direct=RestaurantFood.source(description);
+  if(direct)return RestaurantFood.lookup(description,readRestaurantPublic);
+  if(!restaurantCatalogClient)restaurantCatalogClient=RestaurantCatalog.create(readRestaurantPublic,async()=>{const r=await fetch('subway-reference.json');if(!r.ok)throw Error('Subway reference file is unavailable.');return r.json();});
+  return restaurantCatalogClient.lookup(description,(items,chain,message)=>{
+    if(!isLoadingRequestActive(request)||!scanPhotoSessionActive(session))return null;
+    return chooseRestaurantMatch(items,chain,message,()=>isLoadingRequestActive(request)&&scanPhotoSessionActive(session));
+  });
+}
+
 // The same public, key-free source used by the official Finnish restaurant site.
 async function readRestaurantPublic(url){
   const Http=window.Capacitor?.Plugins?.CapacitorHttp;
@@ -4632,12 +4686,14 @@ async function estimateTextFood(description){
 async function addTextToMulti(description){
   const session=multiPhotoSession;
   let official;
-  try{official=RestaurantFood.source(description);}catch(error){showErrorModal(error.message,'Official restaurant import');return false;}
-  if(!official&&/https?:\/\//i.test(description)){showErrorModal('Official link imports currently support Finnish McDonald’s product pages. For other foods, enter a food description for an AI estimate or add the nutrition manually.','Unsupported restaurant link');return false;}
+  try{official=RestaurantCatalog.chainFor(description)||RestaurantFood.source(description);}catch(error){showErrorModal(error.message,'Official restaurant import');return false;}
+  if(!official&&/https?:\/\//i.test(description)){showErrorModal('Official imports support Finnish McDonald’s, Burger King and Subway products. For other foods, enter a food description for an AI estimate or add the nutrition manually.','Unsupported restaurant link');return false;}
   if(!official&&!requireAIKey())return false;
   const loadingRequest=showLoadingOverlay(official?'Reading official nutrition…':'Getting estimate…');
   try{
-    const result=official?await RestaurantFood.lookup(description,readRestaurantPublic):await estimateTextFood(description);
+    let result=official?await lookupRestaurantFood(description,loadingRequest,session):await estimateTextFood(description);
+    if(result?.useAI){if(!requireAIKey())return false;document.getElementById('photoLoadingTitle').textContent='Getting AI estimate…';result=await estimateTextFood(description);}
+    if(!result)return false;
     if(!isLoadingRequestActive(loadingRequest)||!scanPhotoSessionActive(session))return false;
     const index=multiPhotoItems.length;
     addItem({...result,query:description});
@@ -5035,14 +5091,16 @@ async function reanalyzeScanItem(id){
   const comment = (item.reanalyzeComment || '').trim();
   if(!comment){showToast('Type a comment or correction first');return;}
   let officialUrl;
-  try{officialUrl=RestaurantFood.source(comment);}catch(error){showErrorModal(error.message,'Official restaurant import');return;}
+  try{officialUrl=RestaurantCatalog.chainFor(comment)||RestaurantFood.source(comment);}catch(error){showErrorModal(error.message,'Official restaurant import');return;}
   if(officialUrl){
     item.reanalyzing=true;const request=showLoadingOverlay('Reading official nutrition…');
     try{
-      const result=await RestaurantFood.lookup(comment,readRestaurantPublic);
+      let result=await lookupRestaurantFood(comment,request,multiPhotoSession);
+      if(result?.useAI){if(!requireAIKey())return;document.getElementById('photoLoadingTitle').textContent='Getting AI estimate…';result=await estimateTextFood(comment);}
+      if(!result)return;
       if(!isLoadingRequestActive(request)||!multiPhotoItems.includes(item))return;
       const quantity=scanUnit(item)==='item'&&scanQuantity(item)>0&&!/^\s*\d/.test(comment)?item.quantity:result.quantity;
-      Object.assign(item,result,{quantity,notes:[...(item.notes||[]),comment],reanalyzeComment:'',reanalyzeAnswer:'Updated from the official Finnish restaurant page.'});
+      Object.assign(item,result,{quantity,notes:[...(item.notes||[]),comment],reanalyzeComment:'',reanalyzeAnswer:result.source==='official'?'Updated from the official Finnish restaurant source.':'Updated using an AI estimate; not verified restaurant data.'});
       renderMultiPhotoList();
     }catch(error){if(isLoadingRequestActive(request)&&multiPhotoItems.includes(item))showErrorModal(error.message,'Official nutrition unavailable');}
     finally{item.reanalyzing=false;hideLoadingOverlay(request);}return;

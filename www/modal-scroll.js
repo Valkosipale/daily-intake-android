@@ -10,7 +10,8 @@
     errorOverlay:'errorCloseBtn', copyToDayOverlay:'copyToDayCancelBtn',
     previousItemsOverlay:'previousItemsCloseBtn', bodyOverlay:'bodyCancelBtn',
     weeklyOverlay:'weeklyCloseBtn', csvOverlay:'csvCloseBtn',
-    exportOverlay:'exportCloseBtn', importOverlay:'importCloseBtn'
+    exportOverlay:'exportCloseBtn', importOverlay:'importCloseBtn',
+    restaurantMatchOverlay:'restaurantMatchCancelBtn'
   };
   const syncDialogs = () => {
     const visible = Array.from(document.querySelectorAll('.data-overlay.show, .confirm-overlay.show'));

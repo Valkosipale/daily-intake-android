@@ -1,0 +1,27 @@
+# Finnish official restaurant lookup
+
+Food descriptions naming McDonald's, Burger King or Subway first use official Finnish sources rather than silently asking AI to recall nutrition. Exact standard matches can import directly; ambiguous variants/sizes require selecting a menu item. Subway always requires a reference-portion choice. The user can explicitly choose **Use AI estimate**, which uses the selected provider/key and labels the result unverified.
+
+## Sources
+
+- **McDonald's Finland:** live `https://www.mcdonalds.com/fi/fi-fi.sitemap.xml` discovers product URLs, then the existing page-ID/public nutrition reader imports the whole official serving. Product URL imports and the earlier Double Cheeseburger alias remain supported. English aliases cover common names; other queries can browse/filter the official product list.
+- **Burger King Finland:** live `https://burgerking.fi/tuotteet/` provides its `data-products` JSON list. Product pages such as `https://burgerking.fi/tuote/whopper/` publish serving weight and nutrient rows. All six tracked nutrients must parse successfully; missing values are not invented as zero.
+- **Subway Finland:** the current official nutrition document is linked from `https://www.subway.fi/fi/allergeenit`. Its October 2026 PDF is `https://cdn.sanity.io/files/1w9rgnk1/production/e2b67d11b639ecafa69f928badcd4b32ec3e85fe.pdf`. `www/subway-reference.json` contains 115 reviewed reference portions extracted from that document. This avoids shipping a PDF parser or requiring an AI call. Each lookup checks that the official page still links that nutrition document; it checks again after selection. A changed/unreadable document fails closed rather than calling an old snapshot current.
+
+All external source requests use the existing native Capacitor HTTP facility, with browser fetch as a fallback. No additional API key, paid search tool, dependency or backend is introduced. Catalogues are cached only for the current page session; live product nutrition is fetched when selected. Saved log entries retain the values imported at the time, as before.
+
+## Recipe limits
+
+Official data describes a published standard/reference recipe, not an exact measurement of the actual food eaten. Portions and preparation vary. Subway create-your-own values are for **15 cm bread + protein + fresh vegetables**; cheese is included where the document names it. Sauces/extra cheese/custom changes need separate entries or a clearly labelled estimate. Paninis follow the document's recommended 15 cm recipe. Salads, wraps, mini subs, snacks and ingredients have their own distinct reference portions and weights.
+
+A custom 30 cm/footlong Subway request is not silently mapped to a 15 cm serving. It offers an explicit estimate instead. Users can also intentionally log two 15 cm reference portions, but this is not a verified custom footlong recipe. Foreign-country requests and unsupported URLs do not silently become Finnish nutrition. Broad brand recognition from a photo is still an AI estimate; verified menu lookup is selected by a product name/link.
+
+## UI and data
+
+`restaurant-catalog.js` handles discovery, safe matching, reference validation and imports. The existing text-entry and re-analysis paths in `index.html` use it. A stable-height menu picker supports filtering, Cancel and explicit AI fallback. Android Back closes the picker before its parent, and canceled/obsolete requests cannot open a delayed picker or add a late item. All successful imports use Per item, quantity 1 unless a count is supplied. Source/recipe information stays attached to the item; existing food/history/calibration records are preserved.
+
+## Updating Subway data
+
+Download the new official PDF, run `pdftotext -layout`, then use `scripts/build-subway-reference.py` as the converter. Review the column order, recipe assumptions, source URL and edition when updating the script/reference. The app deliberately refuses to import a new publication until a compatible reviewed reference is shipped. `pdftotext` is a maintenance tool, not an app dependency.
+
+Tests cover live-source-shaped Burger King HTML, McDonald's catalogue names/sizes, Subway reference matching and publication changes, country/host checks, explicit fallback, quantities and missing values. Browser checks use snapshots of the public sources and mocked AI replies; no paid AI request is required.

@@ -1,4 +1,4 @@
-name: Import official restaurant servings
+name: Look up Finnish restaurant menus by name
 
 on:
   push:
@@ -134,19 +134,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-restaurant-items-debug.apk
-          sha256sum daily-intake-restaurant-items-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-restaurant-menus-debug.apk
+          sha256sum daily-intake-restaurant-menus-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Adds a key-free official importer for Finnish McDonald's product URLs, reading the same public per-serving nutrition data as the website. The linked Tuplajuustohampurilainen currently imports as Per item, quantity 1, 462 kcal and 179.8 g, with its official per-item macros. Exact Double Cheeseburger name aliases also use the Finnish official page. Other countries are not silently substituted.
+          Adds official Finnish product-name lookup for McDonald's, Burger King and Subway. Exact standard matches can import directly; ambiguous variants and sizes open a filterable menu selector. McDonald's product links and the earlier Double Cheeseburger lookup remain supported. All official imports use per-item/serving values and need no AI key or paid AI call.
 
-          Paste a supported link into Barcode or Food to add it, or into an existing item's Re-analyze comment to replace its estimated values without adding a duplicate. Official source failures show an error rather than silently presenting AI guesses as official data. This does not require an AI key or a paid AI request. Other restaurant links are explicitly unsupported.
+          McDonald's product discovery uses its live Finnish sitemap and per-product nutrition service. Burger King uses its live Finnish catalogue and product nutrition tables. Subway uses 115 reference portions from the currently linked official October 2026 Finnish nutrition PDF, with explicit recipe/size confirmation. The official document link is verified before using the reference; if it changes, old values are refused rather than silently treated as current. No runtime PDF parser or new dependency is required.
 
-          General text descriptions now ask for per-item nutrition for countable foods such as one burger or sandwich, defaulting to quantity 1 when no count is provided; a gram weight is not required for the total. Explicitly weighed food can still use per100g values. These AI estimates are labelled as unverified, separate from official imports.
+          Official numbers describe standard/reference recipes, not exact measurements of custom orders. Subway sauces, extra cheese and 30cm/custom orders are not silently mapped to a standard 15cm reference. Users may explicitly choose Use AI estimate, which remains clearly labelled unverified. Wrong-country and unsafe-host matches are rejected. Cancellation and Android Back resolve the menu selector safely without adding late items.
 
-          All 101 automated tests passed. Browser checks verified official link import, visible 462-kcal total, save as one item, no AI request for official data, generic item estimates without grams and same-ID re-analysis. Public live data was fetched and validated; tests use a documented offline snapshot. No paid live AI request was made. Includes previous features and retains the update signing key.
+          All 107 automated tests passed. Browser checks verified Whopper617 kcal, BigMac545 kcal, confirmed Subway15cm ChickenTeriyaki270 kcal, no AI key for official imports, stable search layout, Back/cancel, cancellation before popup display, a small keyboard-sized viewport and explicit custom-order AI fallback. Values were checked against public official source snapshots on 2 December 2026. No paid live AI request was made. See docs/RESTAURANT-LOOKUP.md for sources, assumptions and Subway reference maintenance. Retains previous features and the update signing key.
           NOTES
-          if gh release view restaurant-items-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload restaurant-items-preview-2026-12-02 daily-intake-restaurant-items-debug.apk SHA256SUMS --clobber
+          if gh release view restaurant-menus-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload restaurant-menus-preview-2026-12-02 daily-intake-restaurant-menus-debug.apk SHA256SUMS --clobber
           else
-            gh release create restaurant-items-preview-2026-12-02 daily-intake-restaurant-items-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Official Finnish restaurant nutrition and whole-item estimates' --notes-file release-notes.md --prerelease --latest=false
+            gh release create restaurant-menus-preview-2026-12-02 daily-intake-restaurant-menus-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Finnish McDonalds Burger King and Subway menu lookup' --notes-file release-notes.md --prerelease --latest=false
           fi
