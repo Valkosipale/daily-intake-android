@@ -1,4 +1,4 @@
-name: Correct barcode estimate source labels
+name: Confirm AI fallback for missing barcodes
 
 on:
   push:
@@ -134,15 +134,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-barcode-source-debug.apk
-          sha256sum daily-intake-barcode-source-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-barcode-confirm-debug.apk
+          sha256sum daily-intake-barcode-confirm-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Barcode portion-menu AI fallback retains its AI source instead of being overwritten as barcode label data. Its Details warning states that the values are an estimate rather than the scanned product label. Direct database choices retain their existing piece count/gram defaults and need no AI request. No product-specific weights or nutrition are guessed or hardcoded.
+          Missing barcode records now open a Barcode not found confirmation with Cancel and Use AI. A product name and size are required because barcode digits alone cannot reliably identify unknown food. No AI request runs before confirmation. Accepted estimates retain explicit AI provenance and barcode-not-found warnings. Known barcode label choices retain their gram defaults and piece counts. AI fallback from a known product portion menu also retains AI provenance instead of being marked as verified label data.
 
-          Automated tests passed. Mocked full barcode-flow browser test verified the After Eight record with an explicit three-sweet24.9g serving: selecting one piece uses8.3g, defaults to grams and makes zero AI calls. Explicit AI fallback12g is marked AI estimate and never Product label data. Existing data and update signing retained.
+          Automated tests passed. Browser checks cover known label8.3g/no AI, explicit AI choice provenance, missing barcode dialog, cancellation/no AI, required description and confirmed request. Existing local food records and update signing retained.
           NOTES
-          if gh release view barcode-source-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload barcode-source-preview-2026-12-02 daily-intake-barcode-source-debug.apk SHA256SUMS --clobber
+          if gh release view barcode-confirm-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload barcode-confirm-preview-2026-12-02 daily-intake-barcode-confirm-debug.apk SHA256SUMS --clobber
           else
-            gh release create barcode-source-preview-2026-12-02 daily-intake-barcode-source-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Correct barcode estimate source labels' --notes-file release-notes.md --prerelease --latest=false
+            gh release create barcode-confirm-preview-2026-12-02 daily-intake-barcode-confirm-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Confirm AI fallback for missing barcodes' --notes-file release-notes.md --prerelease --latest=false
           fi

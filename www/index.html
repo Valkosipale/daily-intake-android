@@ -3417,8 +3417,7 @@ async function fetchBarcodeResult(rawCode,isActive=()=>true){
   hideLoadingOverlay(loadingRequest);
 
   if(!product){
-    showToast('Not found in Open Food Facts — add it manually or try Ask AI');
-    return null;
+    return {notFound:true,code};
   }
   return mapOffProduct(product, code);
 }
@@ -4705,6 +4704,19 @@ async function lookupPackagedFood(description,request,session,preloadedChoices,p
   return null;
 }
 
+async function askMissingBarcodeAI(code){
+  const answer=showConfirmModal('Barcode not found in the product database ('+code+'). Would you like an AI estimate? Enter the product name and size below. A barcode alone cannot reliably identify the food.','Use AI');
+  const input=document.createElement('input');
+  input.type='text';input.placeholder='Product name and size, e.g. chocolate bar 50g';input.setAttribute('aria-label','Product name and size for AI');
+  input.style.cssText='width:100%;box-sizing:border-box;margin-bottom:16px;';
+  document.getElementById('confirmMsg').after(input);
+  const button=document.getElementById('confirmDeleteBtn');
+  const validate=event=>{if(!input.value.trim()){event.preventDefault();event.stopImmediatePropagation();input.focus();showToast('Enter the product name and size for AI');}};
+  button.addEventListener('click',validate,true);
+  try{return await answer?input.value.trim():null;}
+  finally{button.removeEventListener('click',validate,true);input.remove();}
+}
+
 async function addBarcodeToMulti(rawCode){
   const session=multiPhotoSession;
   if(!scanPhotoSessionActive(session)) return false;
@@ -4716,6 +4728,20 @@ async function addBarcodeToMulti(rawCode){
   }
   const result=await fetchBarcodeResult(code,()=>scanPhotoSessionActive(session));
   if(!result||!scanPhotoSessionActive(session)) return false;
+  if(result.notFound){
+    const description=await askMissingBarcodeAI(code);
+    if(!description||!scanPhotoSessionActive(session))return false;
+    if(!requireAIKey())return false;
+    const request=showLoadingOverlay('Getting AI estimate…');
+    try{
+      const estimate=await estimateTextFood(description);
+      if(!isLoadingRequestActive(request)||!scanPhotoSessionActive(session))return false;
+      addItem({...estimate,source:estimate.source||'text',query:description,barcode:code,hint:'AI estimate — barcode not found in the product database. Check your package. '+(estimate.hint||'')});
+      revealScanItem(multiPhotoItems.length-1);
+      return true;
+    }catch(error){if(isLoadingRequestActive(request)&&scanPhotoSessionActive(session))showErrorModal(error.message,'AI estimate failed');return false;}
+    finally{hideLoadingOverlay(request);}
+  }
   const index=multiPhotoItems.length;
   let fields;
   try{fields=await chooseLabelPortion(result.labelProduct,session);}catch(error){showErrorModal(error.message,'Product portion unavailable');return false;}
