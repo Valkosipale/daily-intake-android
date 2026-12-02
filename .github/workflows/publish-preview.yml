@@ -1,4 +1,4 @@
-name: Automatically estimate empty food lookups
+name: Correct alcohol calories and serving units
 
 on:
   push:
@@ -134,17 +134,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-auto-estimate-debug.apk
-          sha256sum daily-intake-auto-estimate-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-alcohol-calories-debug.apk
+          sha256sum daily-intake-alcohol-calories-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Empty successful food lookups now continue directly to an AI estimate using the selected provider/key instead of showing an empty Choose product popup and requiring another button tap. Estimates retain the existing unverified AI label and nutrition validation. Missing keys still use the existing key setup.
+          Adds explicit alcohol energy and metric volume handling. A plain unsweetened spirit with specified volume and ABV is calculated locally: ml x ABV/100 x0.789 x7. 3cl50% ABV is82.845 kcal, displayed82.85 and logged83, not3g or0.36kcal. No AI key or request is needed for this calculation. Per-item counts remain distinct from volume, and gram weight is not invented.
 
-          Nonempty product and portion choices remain interactive. Filtering an existing list to zero results does not start an AI request while typing. Cancellation prevents late fallback and cannot close a newer selector. Empty custom/reference restaurant choice lists use the same estimate path. Source/network errors keep their existing error handling. Photo analysis still reuses its first estimate without another paid AI request.
+          Beer, wine, cider, liqueurs, sweetened/flavoured spirits and cocktails use structured AI drink/recipe metadata. The app calculates ethanol energy plus energy from estimated carbs/protein/fat/fibre; zero macros cannot erase alcohol calories. Cocktail ingredients retain their own volumes and strengths. Explicit serving information takes priority and invalid units/metadata are rejected. Label/barcode energy totals remain unchanged and are not double-counted. Recipe/sugar/serving assumptions remain clearly labelled estimates, not guaranteed exact manufacturer values.
 
-          All 149 automated tests passed. Mocked browser checks verified one selected-provider request, no empty popup, unchanged confirmed label import, empty-filter behaviour, cancellation, custom-restaurant fallback and photo regressions. No paid live AI request was made. Retains restaurant sources, weight ordering, shortened-name matching, local data and the update signing key.
+          Existing bad entries can be corrected via re-analysis and pencil Ask AI, including changing an erroneous gram basis to a per-item serving. Logged edits still require Save and retain the same entry ID. Preserves prior features, stored history and the update signing key.
+
+          All163 automated tests passed. Mocked browser checks verified the reported case, no-key/no-request plain-spirit calculation, unit-toggle safety,83kcal save, log/scan-pencil/re-analysis repairs, beer and cocktail energy, and normal food/edit regressions. No paid live AI request was made. See docs/ALCOHOL-CALCULATIONS.md for formulas and limitations.
           NOTES
-          if gh release view auto-estimate-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload auto-estimate-preview-2026-12-02 daily-intake-auto-estimate-debug.apk SHA256SUMS --clobber
+          if gh release view alcohol-calories-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload alcohol-calories-preview-2026-12-02 daily-intake-alcohol-calories-debug.apk SHA256SUMS --clobber
           else
-            gh release create auto-estimate-preview-2026-12-02 daily-intake-auto-estimate-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Automatic AI estimate when lookup has no matches' --notes-file release-notes.md --prerelease --latest=false
+            gh release create alcohol-calories-preview-2026-12-02 daily-intake-alcohol-calories-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Correct alcohol energy and cl ml serving units' --notes-file release-notes.md --prerelease --latest=false
           fi

@@ -1795,6 +1795,7 @@ body{
 <script src="restaurant-extra.js"></script>
 <script src="restaurant-catalog.js"></script>
 <script src="restaurant-food.js"></script>
+<script src="alcohol.js"></script>
 <script src="text-food.js"></script>
 <script src="food-weight-context.js"></script>
 <script src="openai.js"></script>
@@ -2219,11 +2220,11 @@ function showConfirmModal(message, confirmLabel){
   });
 }
 
-let editAIRequestVersion=0,editAINotes=[],editAIWeight=null;
+let editAIRequestVersion=0,editAINotes=[],editAIWeight=null,editAIDrinkContext=null;
 function resetEditAI(item){
   editAIRequestVersion++;
   editAINotes=item&&Array.isArray(item.aiNotes)?item.aiNotes.slice(-10):[];
-  editAIWeight=item?.itemWeightG||null;
+  editAIWeight=item?.itemWeightG||null;editAIDrinkContext=null;
   document.getElementById('editAIPanel').hidden=!item;
   document.getElementById('editAIQuestion').value='';
   document.getElementById('editAIAnswer').textContent='';
@@ -2303,7 +2304,7 @@ document.getElementById('editAIAskBtn').addEventListener('click',async()=>{
   const button=document.getElementById('editAIAskBtn'),answer=document.getElementById('editAIAnswer');
   if(!original||button.disabled)return;
   if(!question){showToast('Type a question or correction first');return;}
-  if(!requireAIKey())return;
+  if(!Alcohol.canCorrect(question,{name:document.getElementById('fName').value,productContext:editAIDrinkContext?.context||original.productContext})&&!requireAIKey())return;
   const name=document.getElementById('fName').value.trim();
   if(!name){showToast('Enter the food name first');return;}
   if(name!==original.name)editAIWeight=null;
@@ -2312,7 +2313,7 @@ document.getElementById('editAIAskBtn').addEventListener('click',async()=>{
   // Legacy amount-less entries contain totals, never per-100g values. Represent
   // them as one whole portion when asking AI to avoid multiplying totals twice.
   const unit=totalOnly?'item':entryUnit;
-  const snapshot={name,unit,productContext:name===original.name?original.productContext||null:null};
+  const snapshot={name,unit,productContext:editAIDrinkContext?.name===name?editAIDrinkContext.context:name===original.name?original.productContext||null:null};
   const fields=[['calories','fCal'],['protein','fProtein'],['carbs','fCarbs'],['fat','fFat'],['fiber','fFiber'],['salt','fSalt']];
   for(const [field,input] of fields)snapshot[field+'_'+(unit==='item'?'per_item':'per_100g')]=parseLocaleNumber(document.getElementById(input).value);
   button.disabled=true;button.textContent='Asking AI…';answer.textContent='';
@@ -2320,6 +2321,7 @@ document.getElementById('editAIAskBtn').addEventListener('click',async()=>{
     const reply=await requestItemQuestion(question,snapshot,totalOnly?1:amount,editAINotes.slice(),unit,editAIWeight,null);
     if(version!==editAIRequestVersion||id!==editingId||date!==currentDate||!currentEntries.some(e=>e.id===id))return;
     if(fingerprint!==editAIFormSnapshot()){answer.textContent='Your inputs changed while AI was working. Ask again to use the latest values.';return;}
+    if(reply.alcoholItem){const drink=reply.alcoholItem;setEntryUnit('item');document.getElementById('fName').value=drink.name;document.getElementById('fGrams').value=drink.quantity;for(const field of SCAN_NUTRIENTS)document.getElementById(fields.find(([key])=>key===field.key)[1]).value=formatScanValue(drink[field.item]);editAIWeight=null;editAIDrinkContext={name:drink.name,context:drink.productContext};editAINotes.push(question);answer.textContent=drink.hint+' Review and Save changes.';updateServingPreview();return;}
     if(totalOnly&&(reply.nutrition||reply.grams!==null||reply.quantity!==null)){
       setEntryUnit('item');document.getElementById('fGrams').value='1';
     }
@@ -2539,7 +2541,7 @@ document.getElementById('addFoodForm').addEventListener('submit', function(e){
           ...currentEntries[idx],
           aiNotes:editAINotes.slice(-10),
           itemWeightG:editAIWeight||undefined,
-          productContext:name===currentEntries[idx].name?currentEntries[idx].productContext:null,
+          productContext:editAIDrinkContext?.name===name?editAIDrinkContext.context:name===currentEntries[idx].name?currentEntries[idx].productContext:null,
           name,
           grams: amount,
           ...per100g,
@@ -4495,6 +4497,7 @@ function parseItemQuestionReply(text, unit = 'g'){
 }
 
 async function requestItemQuestion(question, item, amount, notes, unit = 'g', itemWeightG = null, photo = undefined){
+  if(typeof Alcohol!=='undefined'&&Alcohol.correction(question,item)){const drink=await estimateTextFood(Alcohol.questionText(question,item));if(drink.alcoholRecalculated){if(!Alcohol.explicitCount(Alcohol.questionText(question,item))&&unit==='item'&&Number(amount)>0)drink.quantity=String(amount);return {answer:drink.hint,nutrition:drink,grams:null,quantity:Number(drink.quantity),alcoholItem:drink};}}
   const perItem = unit === 'item';
   const suffix = perItem ? 'per_item' : 'per_100g';
   const fields = ['calories','protein','carbs','fat','fiber','salt'].map(name=>`"${name}_${suffix}": number`).join(', ');
@@ -4752,15 +4755,18 @@ async function readRestaurantPublic(url){
   finally{clearTimeout(timer);}
 }
 async function estimateTextFood(description){
+  const local=Alcohol.local(description);if(local)return local;
+  const schema=TextFood.schema();schema.properties.alcohol=Alcohol.metadataSchema();schema.required.push('alcohol');
   const prompt='Estimate the food described by the user: '+JSON.stringify(description)+'. Return strict JSON matching the supplied schema. '+
     'Use unit="item" for countable foods such as one burger, sandwich, pizza, candy piece, can or clearly described serving. Default quantity to 1 if no count is stated; preserve an explicit count. All six nutrition numbers must be PER ONE ITEM, never the total for multiple items. '+
     'Use unit="g" for explicitly weighed food or bulk food without an identifiable portion; nutrition is PER 100G and estimated_weight_g is the total amount to eat, or 0 if unknown. With unit="item", estimated_weight_g is the weight of ONE item, or 0 if unknown; do not require a gram weight to return whole-item nutrition. '+
     'Use the exact brand, product and country when specified, but do not claim official or verified values from memory. You have no web search tool and cannot read links in this request. State assumptions in notes. Salt is grams of salt, not sodium milligrams. Return food_name, unit, quantity, estimated_weight_g, notes, calories, protein, carbs, fat, fiber and salt.';
-  return withRetry(async()=>{const result=await callAIRaw([{text:prompt}],true,TextFood.schema());return TextFood.parse(result.text);},1);
+  return withRetry(async()=>{const result=await callAIRaw([{text:prompt+' '+Alcohol.guidance}],true,schema);const raw=JSON.parse(result.text.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));if(raw.alcohol||Alcohol.facts(description).recognized)return Alcohol.normalize(raw,description);return TextFood.parse(result.text);},1);
 }
 let restaurantNameIndex=null;
 async function addTextToMulti(description){
   const session=multiPhotoSession;
+  try{const local=Alcohol.local(description);if(local){addItem({...local,query:description});revealScanItem(multiPhotoItems.length-1);return true;}}catch(error){showErrorModal(error.message,'Drink amount');return false;}
   let official,lookupDescription=description;
   try{official=RestaurantCatalog.chainFor(description)||RestaurantFood.source(description);}catch(error){showErrorModal(error.message,'Official restaurant import');return false;}
   if(!official&&/https?:\/\//i.test(description)){showErrorModal('This restaurant link is not supported. Search its product name, scan the barcode or enter nutrition manually.','Unsupported restaurant link');return false;}
@@ -5243,7 +5249,8 @@ async function reanalyzeScanItem(id){
     }catch(error){if(isLoadingRequestActive(request)&&multiPhotoItems.includes(item))showErrorModal(error.message,'Official nutrition unavailable');}
     finally{item.reanalyzing=false;hideLoadingOverlay(request);}return;
   }
-  if(!requireAIKey()) return;
+  const localAlcohol=Alcohol.canCorrect(comment,item);
+  if(!localAlcohol&&!requireAIKey())return;
   item.reanalyzing = true;
   const request = showLoadingOverlay('Re-analyzing item…');
   const unit = scanUnit(item);
@@ -5253,6 +5260,7 @@ async function reanalyzeScanItem(id){
     const reply = await requestItemQuestion('Re-analyze this existing food and recalculate its nutrition using this comment: '+comment,
       snapshot, unit === 'item' ? item.quantity : item.grams, (item.notes || []).slice(), unit, scanWeight(item) || null, item.photos || item.photo || null);
     if(!isLoadingRequestActive(request) || !multiPhotoItems.includes(item)) return;
+    if(reply.alcoholItem){Alcohol.apply(item,reply.alcoholItem);item.notes=[...(item.notes||[]),comment];item.reanalyzeComment='';item.reanalyzeAnswer=reply.answer;renderMultiPhotoList();return;}
     const draft = {...item};
     if(reply.nutrition && reply.nutrition.name !== item.name && reply.grams === null) draft.itemWeightG = '';
     if(unit === 'item'){
@@ -5422,6 +5430,7 @@ document.getElementById('photoResultUseBtn').addEventListener('click', ()=>{
     closeItemEditor();
     return;
   }
+  if(lastPhotoResult.alcoholRecalculated&&pendingNutritionChanged){Alcohol.apply(item,lastPhotoResult);item.quantity=String(pendingItemAmount||lastPhotoResult.quantity);item.notes=refinementNotes.slice();closeItemEditor();renderMultiPhotoList();return;}
   const nameChanged = item.name !== lastPhotoResult.name;
   item.name = lastPhotoResult.name;
   if(nameChanged)item.productContext=null;
@@ -5443,7 +5452,7 @@ document.getElementById('photoAskBtn').addEventListener('click', async ()=>{
   if(askBtn.disabled) return;
   if(!question){ showToast('Type a question or food correction first'); return; }
   if(!lastPhotoResult || !resultEditTarget) return;
-  if(!requireAIKey()) return;
+  if(!Alcohol.canCorrect(question,lastPhotoResult)&&!requireAIKey())return;
   const session = itemEditorSession;
   const target = resultEditTarget;
   const updateBtn = document.getElementById('photoResultUseBtn');
@@ -5455,6 +5464,7 @@ document.getElementById('photoAskBtn').addEventListener('click', async ()=>{
     const selected=multiPhotoItems.find(i=>i.id===target);
     const reply = await requestItemQuestion(question, {...lastPhotoResult,productContext:selected?.productContext||null}, pendingItemAmount, refinementNotes.slice(), pendingItemUnit, pendingItemWeightG);
     if(session !== itemEditorSession || target !== resultEditTarget) return;
+    if(reply.alcoholItem){pendingItemUnit='item';pendingItemAmount=reply.alcoholItem.quantity;pendingItemWeightG=null;pendingWeightSuggested=false;}
     if(reply.nutrition){
       if(reply.nutrition.name !== lastPhotoResult.name && reply.grams === null){pendingItemWeightG = null;pendingWeightSuggested = false;}
       lastPhotoResult = reply.nutrition;
