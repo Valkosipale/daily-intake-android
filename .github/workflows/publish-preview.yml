@@ -1,4 +1,4 @@
-name: Confirm AI fallback for missing barcodes
+name: Simple barcode not found message
 
 on:
   push:
@@ -134,15 +134,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-barcode-confirm-debug.apk
-          sha256sum daily-intake-barcode-confirm-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-barcode-not-found-debug.apk
+          sha256sum daily-intake-barcode-not-found-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Missing barcode records now open a Barcode not found confirmation with Cancel and Use AI. A product name and size are required because barcode digits alone cannot reliably identify unknown food. No AI request runs before confirmation. Accepted estimates retain explicit AI provenance and barcode-not-found warnings. Known barcode label choices retain their gram defaults and piece counts. AI fallback from a known product portion menu also retains AI provenance instead of being marked as verified label data.
+          Missing barcode records simply show Barcode not found and stop. No AI offer, description dialog or automatic AI fallback. Photo scanning remains available separately. Known barcode choices retain existing portion/piece handling. Explicitly chosen AI estimates for known product portion menus retain AI source labels rather than being labelled product database data.
 
-          Automated tests passed. Browser checks cover known label8.3g/no AI, explicit AI choice provenance, missing barcode dialog, cancellation/no AI, required description and confirmed request. Existing local food records and update signing retained.
+          Automated tests and focused browser checks passed for missing barcode/no request/no item, known barcode label gram defaults, and AI provenance. Existing data and signing key retained.
           NOTES
-          if gh release view barcode-confirm-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload barcode-confirm-preview-2026-12-02 daily-intake-barcode-confirm-debug.apk SHA256SUMS --clobber
+          if gh release view barcode-not-found-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload barcode-not-found-preview-2026-12-02 daily-intake-barcode-not-found-debug.apk SHA256SUMS --clobber
           else
-            gh release create barcode-confirm-preview-2026-12-02 daily-intake-barcode-confirm-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Confirm AI fallback for missing barcodes' --notes-file release-notes.md --prerelease --latest=false
+            gh release create barcode-not-found-preview-2026-12-02 daily-intake-barcode-not-found-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Simple barcode not found message' --notes-file release-notes.md --prerelease --latest=false
           fi
