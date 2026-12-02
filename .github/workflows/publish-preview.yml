@@ -1,4 +1,4 @@
-name: Sort product sizes from smallest to largest
+name: Expand Finnish restaurant nutrition lookup
 
 on:
   push:
@@ -134,17 +134,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-sorted-sizes-debug.apk
-          sha256sum daily-intake-sorted-sizes-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-more-restaurants-debug.apk
+          sha256sum daily-intake-more-restaurants-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Sorts product sizes numerically from smallest to largest within each product variant, including source-name case differences and weight suffixes. Serving labels remain visible. Different variants retain relevance ordering. Grams and millilitres remain separate, and unknown sizes sort last. Portion choices also sort ascending within their unit. Recognizes liquid serving labels written with or without a space before ml.
+          Adds official Finnish nutrition lookup for Hesburger, KFC, Kotipizza, Taco Bell, Rolls burgers and Friends & Brgrs, alongside McDonald's, Burger King and Subway. Imports are per item/standard serving. Different pizza sizes, burgers versus meals and missing nutrients remain explicitly distinguished. No new API keys or dependencies are required.
 
-          Retains the simplified product/portion menus, duplicate grouping, optional label details, photo recognition and label lookup, official restaurant sources, existing nutrition calculations, saved user data and update signing key.
+          A local routing-only index recognizes names such as El Maco and Elmaco without requiring the chain name. Actual nutrition still comes from the official adapter; ambiguous chains require a choice and generic burgers never select a specific restaurant product. Name index: 900 menu/size/reference entries. New menu names may require entering the restaurant name until the index is refreshed.
 
-          All 128 automated tests passed, including ascending decimal sizes, case and suffix normalization, distinct variants, unknown weights and separate mass/volume sorting. No paid AI request was made.
+          Kotipizza uses its public ingredient/dosing data and the website's recipe arithmetic, with explicit size selection. Taco Bell uses 49 November 2026 reference portions, default protein, with runtime verification of the currently linked official nutrition PDF; a changed document fails closed. Rolls covers the linked burger menu. Missing fibre stays unknown. Hesburger meals with variable side/drink choices are refused rather than reported as just the burger. Other chains and custom recipes still require a clearly labelled estimate or manual entry.
+
+          All 140 automated tests passed. Browser checks verified imports from all six new chains, Kotipizza size selection, Taco Bell reference confirmation, El Maco/Elmaco/name-only nutrition requests, per-item basis and zero paid AI calls; existing packaged-food/photo flows also passed. Public source snapshots retrieved on 2 December 2026. Retains previous features, local user data, sorting and the update signing key. See docs/RESTAURANT-LOOKUP.md for sources, assumptions and maintenance.
           NOTES
-          if gh release view sorted-sizes-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload sorted-sizes-preview-2026-12-02 daily-intake-sorted-sizes-debug.apk SHA256SUMS --clobber
+          if gh release view more-restaurants-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload more-restaurants-preview-2026-12-02 daily-intake-more-restaurants-debug.apk SHA256SUMS --clobber
           else
-            gh release create sorted-sizes-preview-2026-12-02 daily-intake-sorted-sizes-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Product sizes sorted from smallest to largest' --notes-file release-notes.md --prerelease --latest=false
+            gh release create more-restaurants-preview-2026-12-02 daily-intake-more-restaurants-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'More Finnish restaurants and El Maco name search' --notes-file release-notes.md --prerelease --latest=false
           fi

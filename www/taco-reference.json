@@ -1,0 +1,449 @@
+{
+  "edition": "November 2026",
+  "sourcePage": "https://tacobell.fi/menu/",
+  "sourceUrl": "https://tacobell.fi/wp-content/uploads/sites/11/2026/11/Ravintoarvotaulukko_11-26.pdf",
+  "retrieved": "2026-12-02",
+  "items": [
+    {
+      "name": "Grilled Cheese Triple Layer Crunchwrap",
+      "grams": 347.0,
+      "cal": 826.0,
+      "protein": 31.6,
+      "carbs": 73.8,
+      "fat": 44.4,
+      "salt": 3.7
+    },
+    {
+      "name": "XL Burrito",
+      "grams": 373.0,
+      "cal": 918.0,
+      "protein": 32.5,
+      "carbs": 87.2,
+      "fat": 48.5,
+      "salt": 3.6
+    },
+    {
+      "name": "Fiesta BBQ Burrito",
+      "grams": 205.0,
+      "cal": 397.0,
+      "protein": 15.8,
+      "carbs": 43.8,
+      "fat": 17.8,
+      "salt": 2.3
+    },
+    {
+      "name": "Beefy Cheesy Burrito",
+      "grams": 282.0,
+      "cal": 582.0,
+      "protein": 24.5,
+      "carbs": 68.9,
+      "fat": 23.0,
+      "salt": 3.5
+    },
+    {
+      "name": "Grilled Stuft Burrito",
+      "grams": 293.0,
+      "cal": 547.0,
+      "protein": 30.1,
+      "carbs": 64.7,
+      "fat": 18.4,
+      "salt": 3.0
+    },
+    {
+      "name": "Crispy Chicken Burrito",
+      "grams": 251.0,
+      "cal": 676.0,
+      "protein": 29.1,
+      "carbs": 57.7,
+      "fat": 36.6,
+      "salt": 3.2
+    },
+    {
+      "name": "Vegan Burrito",
+      "grams": 247.0,
+      "cal": 368.0,
+      "protein": 13.2,
+      "carbs": 54.8,
+      "fat": 10.7,
+      "salt": 2.2
+    },
+    {
+      "name": "Double Crunchwrap Supreme",
+      "grams": 340.0,
+      "cal": 776.0,
+      "protein": 26.3,
+      "carbs": 74.2,
+      "fat": 41.1,
+      "salt": 3.5
+    },
+    {
+      "name": "Crunchwrap Supreme",
+      "grams": 243.0,
+      "cal": 545.0,
+      "protein": 17.0,
+      "carbs": 61.3,
+      "fat": 25.3,
+      "salt": 2.3
+    },
+    {
+      "name": "Naked Burrito Bowl",
+      "grams": 301.0,
+      "cal": 363.0,
+      "protein": 24.5,
+      "carbs": 43.6,
+      "fat": 9.7,
+      "salt": 2.6
+    },
+    {
+      "name": "Quesadilla",
+      "grams": 184.0,
+      "cal": 508.0,
+      "protein": 26.7,
+      "carbs": 42.0,
+      "fat": 25.7,
+      "salt": 2.6
+    },
+    {
+      "name": "Cheese Quesadilla",
+      "grams": 142.0,
+      "cal": 461.0,
+      "protein": 17.7,
+      "carbs": 41.5,
+      "fat": 24.7,
+      "salt": 2.0
+    },
+    {
+      "name": "Naked Chicken Taco",
+      "grams": 172.0,
+      "cal": 517.0,
+      "protein": 17.6,
+      "carbs": 33.5,
+      "fat": 35.0,
+      "salt": 2.6
+    },
+    {
+      "name": "Cheesy Gordita Crunch",
+      "grams": 179.0,
+      "cal": 530.0,
+      "protein": 21.1,
+      "carbs": 41.4,
+      "fat": 30.4,
+      "salt": 2.3
+    },
+    {
+      "name": "Chalupa Supreme",
+      "grams": 144.0,
+      "cal": 389.0,
+      "protein": 14.7,
+      "carbs": 30.7,
+      "fat": 23.1,
+      "salt": 1.5
+    },
+    {
+      "name": "Beefy Nacho Griller",
+      "grams": 149.0,
+      "cal": 403.0,
+      "protein": 14.6,
+      "carbs": 48.5,
+      "fat": 16.7,
+      "salt": 2.1
+    },
+    {
+      "name": "Spicy Chicken Griller",
+      "grams": 135.0,
+      "cal": 301.0,
+      "protein": 15.1,
+      "carbs": 37.8,
+      "fat": 9.8,
+      "salt": 1.7
+    },
+    {
+      "name": "Vegan Griller",
+      "grams": 159.0,
+      "cal": 269.0,
+      "protein": 11.3,
+      "carbs": 39.5,
+      "fat": 7.3,
+      "salt": 2.1
+    },
+    {
+      "name": "Mexi Melt",
+      "grams": 116.0,
+      "cal": 249.0,
+      "protein": 15.5,
+      "carbs": 16.1,
+      "fat": 13.4,
+      "salt": 1.5
+    },
+    {
+      "name": "Taco Supreme – Crunchy Taco",
+      "grams": 108.0,
+      "cal": 229.0,
+      "protein": 10.7,
+      "carbs": 11.5,
+      "fat": 15.3,
+      "salt": 0.8
+    },
+    {
+      "name": "Taco Supreme – Soft Tortilla",
+      "grams": 116.0,
+      "cal": 220.0,
+      "protein": 11.6,
+      "carbs": 15.4,
+      "fat": 12.2,
+      "salt": 1.1
+    },
+    {
+      "name": "Crispy Chicken Taco",
+      "grams": 111.0,
+      "cal": 316.0,
+      "protein": 14.4,
+      "carbs": 23.4,
+      "fat": 18.4,
+      "salt": 1.4
+    },
+    {
+      "name": "Taco – Crunchy Taco",
+      "grams": 80.0,
+      "cal": 187.0,
+      "protein": 10.2,
+      "carbs": 10.5,
+      "fat": 11.3,
+      "salt": 0.8
+    },
+    {
+      "name": "Taco – Soft Tortilla",
+      "grams": 88.0,
+      "cal": 178.0,
+      "protein": 11.2,
+      "carbs": 14.4,
+      "fat": 8.3,
+      "salt": 1.0
+    },
+    {
+      "name": "Mini Quesadilla",
+      "grams": 67.0,
+      "cal": 174.0,
+      "protein": 9.5,
+      "carbs": 15.1,
+      "fat": 8.2,
+      "salt": 0.8
+    },
+    {
+      "name": "Chicken Nachos 3 kpl",
+      "grams": 61.0,
+      "cal": 210.0,
+      "protein": 7.8,
+      "carbs": 9.9,
+      "fat": 15.7,
+      "salt": 0.7
+    },
+    {
+      "name": "Freeze Lemon",
+      "grams": 300.0,
+      "cal": 24.0,
+      "protein": 0.1,
+      "carbs": 6.0,
+      "fat": 0.1,
+      "salt": 0.0
+    },
+    {
+      "name": "Caramel Apple Empanada",
+      "grams": 87.0,
+      "cal": 266.0,
+      "protein": 3.6,
+      "carbs": 39.1,
+      "fat": 10.6,
+      "salt": 0.5
+    },
+    {
+      "name": "Churros 2 kpl + suklaakastike",
+      "grams": 60.0,
+      "cal": 234.0,
+      "protein": 3.4,
+      "carbs": 30.3,
+      "fat": 11.0,
+      "salt": 0.3
+    },
+    {
+      "name": "Nachos Party Box",
+      "grams": 495.0,
+      "cal": 1411.0,
+      "protein": 29.6,
+      "carbs": 135.2,
+      "fat": 84.0,
+      "salt": 5.4
+    },
+    {
+      "name": "Fully Loaded Fries",
+      "grams": 416.0,
+      "cal": 902.0,
+      "protein": 25.8,
+      "carbs": 86.0,
+      "fat": 50.3,
+      "salt": 2.9
+    },
+    {
+      "name": "Nachos Supreme",
+      "grams": 281.0,
+      "cal": 874.0,
+      "protein": 10.1,
+      "carbs": 93.2,
+      "fat": 51.5,
+      "salt": 2.8
+    },
+    {
+      "name": "Chicken Nachos 18 kpl",
+      "grams": 363.0,
+      "cal": 1261.0,
+      "protein": 46.5,
+      "carbs": 59.6,
+      "fat": 94.1,
+      "salt": 4.4
+    },
+    {
+      "name": "Chicken Nachos 6 kpl",
+      "grams": 121.0,
+      "cal": 421.0,
+      "protein": 15.5,
+      "carbs": 19.9,
+      "fat": 31.4,
+      "salt": 1.5
+    },
+    {
+      "name": "Crispy Chicken 3 kpl",
+      "grams": 154.0,
+      "cal": 392.0,
+      "protein": 31.2,
+      "carbs": 26.9,
+      "fat": 18.0,
+      "salt": 2.3
+    },
+    {
+      "name": "Churros 6 kpl + 2 suklaakastiketta",
+      "grams": 164.0,
+      "cal": 657.0,
+      "protein": 9.5,
+      "carbs": 82.4,
+      "fat": 32.4,
+      "salt": 1.0
+    },
+    {
+      "name": "Maustetut Ranskalaiset",
+      "grams": 110.0,
+      "cal": 286.0,
+      "protein": 4.3,
+      "carbs": 38.8,
+      "fat": 12.6,
+      "salt": 0.4
+    },
+    {
+      "name": "Maustetut Nachot",
+      "grams": 55.0,
+      "cal": 273.0,
+      "protein": 3.2,
+      "carbs": 36.4,
+      "fat": 12.8,
+      "salt": 0.7
+    },
+    {
+      "name": "Lisukesalaatti",
+      "grams": 98.0,
+      "cal": 18.0,
+      "protein": 1.0,
+      "carbs": 2.2,
+      "fat": 0.4,
+      "salt": 0.3
+    },
+    {
+      "name": "Cheesy Topped Fries",
+      "grams": 187.0,
+      "cal": 419.0,
+      "protein": 5.8,
+      "carbs": 43.5,
+      "fat": 24.5,
+      "salt": 1.1
+    },
+    {
+      "name": "Cheesy Topped Nachos",
+      "grams": 132.0,
+      "cal": 407.0,
+      "protein": 4.7,
+      "carbs": 41.0,
+      "fat": 24.8,
+      "salt": 1.4
+    },
+    {
+      "name": "California Ranch",
+      "grams": 42.0,
+      "cal": 254.0,
+      "protein": 1.0,
+      "carbs": 3.7,
+      "fat": 26.1,
+      "salt": 0.7
+    },
+    {
+      "name": "Creamy Jalapeno",
+      "grams": 42.0,
+      "cal": 178.0,
+      "protein": 0.8,
+      "carbs": 7.8,
+      "fat": 15.9,
+      "salt": 0.3
+    },
+    {
+      "name": "Nachojuustokastike",
+      "grams": 42.0,
+      "cal": 89.0,
+      "protein": 1.0,
+      "carbs": 3.3,
+      "fat": 8.0,
+      "salt": 0.5
+    },
+    {
+      "name": "Guacamole",
+      "grams": 42.0,
+      "cal": 64.0,
+      "protein": 0.6,
+      "carbs": 3.1,
+      "fat": 5.9,
+      "salt": 0.5
+    },
+    {
+      "name": "Sour Cream",
+      "grams": 42.0,
+      "cal": 118.0,
+      "protein": 1.1,
+      "carbs": 1.6,
+      "fat": 11.8,
+      "salt": 0.0
+    },
+    {
+      "name": "Pico De Gallo",
+      "grams": 42.0,
+      "cal": 11.0,
+      "protein": 0.3,
+      "carbs": 1.6,
+      "fat": 0.1,
+      "salt": 0.2
+    },
+    {
+      "name": "Kastikepussi Mild",
+      "grams": 7.0,
+      "cal": 12.0,
+      "protein": 0.1,
+      "carbs": 2.6,
+      "fat": 0.1,
+      "salt": 0.1
+    },
+    {
+      "name": "Kastikepussi Fire",
+      "grams": 7.0,
+      "cal": 2.0,
+      "protein": 0.1,
+      "carbs": 0.4,
+      "fat": 0.6,
+      "salt": 0.2
+    }
+  ]
+}

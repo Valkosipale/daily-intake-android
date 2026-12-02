@@ -6,7 +6,7 @@
     const link=String(text).match(/https?:\/\/[^\s<>"']+/i);
     if(link){
       const u=new URL(link[0].replace(/[),;.]+$/,'')),host=u.hostname.replace(/^www\./,'');
-      if(!['mcdonalds.com','burgerking.fi','subway.fi'].includes(host))return null;
+      if(!['mcdonalds.com','burgerking.fi','subway.fi'].includes(host))return root.RestaurantExtra?.chainFor(text)||null;
       if(u.protocol!=='https:'||u.port)throw Error('Use an official HTTPS product link.');
       if(host==='mcdonalds.com'){if(!/^\/fi\/fi-fi\/tuote\/[a-z0-9-]+\.html$/.test(u.pathname))throw Error('Official lookup currently supports Finnish product pages only.');return 'mcd';}
       if(host==='burgerking.fi'){if(!/^\/tuote\/[a-z0-9-]+\/?$/.test(u.pathname))throw Error('Paste a Burger King Finland product link or search its name.');return 'bk';}
@@ -16,10 +16,10 @@
     if(/\bsubway\b|subway\.fi/.test(text.toLowerCase()))return 'subway';
     if(/\bburger\s*king\b|\bbk\b/.test(s)||/burgerking\.fi/.test(text))return 'bk';
     if(/\bmc\s*donalds?\b|\bmcd\b|\bmakkari\b/.test(s)||/mcdonalds\.com/.test(text))return 'mcd';
-    return null;
+    return root.RestaurantExtra?.chainFor(text)||null;
   }
   function searchTerm(text){
-    return normalize(text).replace(/^\d+(?: \d+)?\s*(?:x\s*)?/,'').replace(/\b(?:mc donalds?|mcdonalds?|mcd|burger\s*king|bk|subway|finland|suomi)\b/g,' ').replace(/\b(?:15|30) cm\b/g,' ').replace(/\s+/g,' ').trim();
+    return normalize(root.RestaurantExtra?root.RestaurantExtra.stripChain(text):text).replace(/^\d+(?: \d+)?\s*(?:x\s*)?/,'').replace(/\b(?:mc donalds?|mcdonalds?|mcd|burger\s*king|bk|subway|finland|suomi)\b/g,' ').replace(/\b(?:15|30) cm\b/g,' ').replace(/\s+/g,' ').trim();
   }
   function rank(items,text){
     let query=searchTerm(text);
@@ -72,12 +72,13 @@
     for(const field of ['cal','protein','carbs','fat','fiber','salt']){if(!Number.isFinite(row[field])||row[field]<0)throw Error('Subway reference data is incomplete.');item[field+'PerItem']=row[field];}
     return item;
   }
-  function create(read,loadReference){
+  function create(read,loadReference,loadExtraReference){
     const cache={};
     async function catalog(chain){
       if(!cache[chain])cache[chain]=(async()=>{
         if(chain==='mcd')return mcdMenu(await read('https://www.mcdonalds.com/fi/fi-fi.sitemap.xml'));
         if(chain==='bk')return bkMenu(await read('https://burgerking.fi/tuotteet/'));
+        if(root.RestaurantExtra?.info[chain])return root.RestaurantExtra.catalog(chain,read,loadExtraReference);
         const ref=await loadReference();subwayCurrent(await read(ref.sourcePage),ref);return subwayItems(ref);
       })().catch(error=>{delete cache[chain];throw error});return cache[chain];
     }
@@ -88,16 +89,17 @@
       if(/\b(?:without|no sauce|extra cheese|ei kastiketta|ilman|lisa?juusto)\b/.test(normalize(description)))return (await choose([],chain,'Official nutrition covers a standard recipe. This modified order needs a clearly labelled AI estimate.'))?.estimate?{useAI:true}:null;
       const url=description.match(/https?:\/\/[^\s<>"']+/i)?.[0].replace(/[),;.]+$/,'');
       let items=await catalog(chain),matches,preselected=null;
-      if(url){const u=new URL(url);if(chain==='bk')matches=items.filter(i=>i.url==='https://burgerking.fi'+u.pathname.replace(/\/?$/,'/'));else if(chain==='mcd')matches=items.filter(i=>i.url==='https://www.mcdonalds.com'+u.pathname);else {const html=await read('https://www.subway.fi'+u.pathname);const title=html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1];if(!title)throw Error('Subway product name could not be read. Search by filling/name instead.');matches=rank(items,plain(title));}}
+      if(url){const u=new URL(url);if(root.RestaurantExtra?.info[chain])matches=items.filter(i=>new URL(i.url).pathname===u.pathname||i.url===url);else if(chain==='bk')matches=items.filter(i=>i.url==='https://burgerking.fi'+u.pathname.replace(/\/?$/,'/'));else if(chain==='mcd')matches=items.filter(i=>i.url==='https://www.mcdonalds.com'+u.pathname);else {const html=await read('https://www.subway.fi'+u.pathname);const title=html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1];if(!title)throw Error('Subway product name could not be read. Search by filling/name instead.');matches=rank(items,plain(title));}}
       else matches=rank(items,description);
       if(!matches?.length){const selected=await choose(items,chain,'No exact name match. Search or choose the correct standard product below, or use an AI estimate.');if(!selected)return null;if(selected.estimate)return {useAI:true};matches=[selected];preselected=selected;}
       // Subway is always a conscious reference-recipe choice. Sizes/ingredients
       // can change actual nutrition even when a product name matches exactly.
-      const candidate=preselected||(matches.length===1&&chain!=='subway'?matches[0]:await choose(matches,chain));
+      const candidate=preselected||(matches.length===1&&!['subway','koti','taco'].includes(chain)?matches[0]:await choose(matches,chain));
       if(!candidate)return null;
       if(candidate.estimate)return {useAI:true};
       let item;
-      if(chain==='bk')item=bkProduct(await read(candidate.url),candidate.url);
+      if(root.RestaurantExtra?.info[chain])item=await root.RestaurantExtra.product(candidate,read);
+      else if(chain==='bk')item=bkProduct(await read(candidate.url),candidate.url);
       else if(chain==='mcd')item=await root.RestaurantFood.lookup(candidate.url,read);
       else {const ref=await loadReference();subwayCurrent(await read(ref.sourcePage),ref);item=subwayProduct(candidate,ref);}
       const count=description.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x\s*)?(?=[a-zA-Zh])/);if(count&&Number(count[1].replace(',','.'))>0)item.quantity=count[1].replace(',','.');

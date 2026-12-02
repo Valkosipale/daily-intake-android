@@ -1,0 +1,67 @@
+11/2026                                        RAVINTOARVOT
+PÄÄRUOAT                                 PAINO   ENERGIA   ENERGIA   PROTEIINI   HIILIHYDRAATTI   SOKERI   RASVA   TYYDYTTYNEET   SUOLA
+(oletusproteiinilla)                      (g)     (kcal)     (kj)       (g)             (g)         (g)     (g)      RASVAT (g)     (g)
+Grilled Cheese Triple Layer Crunchwrap   347      826       3455       31,6           73,8         6,5     44,4        20,4        3,7
+XL Burrito                               373      918       3843       32,5           87,2         8,2     48,5        14,5        3,6
+Fiesta BBQ Burrito                       205      397       1672       15,8           43,8         7,2     17,8         2,4        2,3
+Beefy Cheesy Burrito                     282      582       2451       24,5           68,9         5,6     23,0        10,1        3,5
+Grilled Stuft Burrito                    293      547       2305       30,1           64,7         3,3     18,4         7,1        3,0
+Crispy Chicken Burrito                   251      676       2834       29,1           57,7         6,1     36,6         5,5        3,2
+Vegan Burrito                            247      368       1556       13,2           54,8         5,2     10,7         1,7        2,2
+Double Crunchwrap Supreme                340      776       3246       26,3           74,2         7,5     41,1        18,4        3,5
+Crunchwrap Supreme                       243      545       2282       17,0           61,3         5,0     25,3        10,9        2,3
+Naked Burrito Bowl                       301      363       1532       24,5           43,6         3,3      9,7         4,9        2,6
+Quesadilla                               184      508       2135       26,7           42,0         5,3     25,7        10,8        2,6
+Cheese Quesadilla                        142      461       1938       17,7           41,5         5,1     24,7        10,5        2,0
+Naked Chicken Taco                       172      517       2162       17,6           33,5         3,0     35,0         5,0        2,6
+Cheesy Gordita Crunch                    179      530       2215       21,1           41,4         5,3     30,4         9,7        2,3
+Chalupa Supreme                          144      389       1631       14,7           30,7         2,6     23,1         7,1        1,5
+
+BELL DEALS                               PAINO   ENERGIA   ENERGIA   PROTEIINI   HIILIHYDRAATTI   SOKERI   RASVA   TYYDYTTYNEET   SUOLA
+(oletusproteiinilla)                      (g)     (kcal)     (kj)       (g)             (g)         (g)     (g)      RASVAT (g)     (g)
+Beefy Nacho Griller                      149      403       1700       14,6           48,5         4,0     16,7        5,7         2,1
+Spicy Chicken Griller                    135      301       1272       15,1           37,8         3,4      9,8        3,6         1,7
+Vegan Griller                            159      269       1140       11,3           39,5         3,8      7,3        1,1         2,1
+Mexi Melt                                116      249       1045       15,5           16,1          1,4    13,4        6,9         1,5
+Taco Supreme – Crunchy Taco              108      229        955       10,7           11,5          1,3    15,3        6,3         0,8
+Taco Supreme – Soft Tortilla             116      220        919       11,6           15,4          1,5    12,2        6,1         1,1
+Crispy Chicken Taco                       111     316       1322       14,4           23,4          1,9    18,4        3,3         1,4
+Taco – Crunchy Taco                       80      187        780       10,2           10,5         0,4     11,3        3,7         0,8
+Taco – Soft Tortilla                      88      178        745       11,2           14,4         0,6      8,3        3,6         1,0
+Mini Quesadilla                           67      174        728        9,5           15,1          1,6     8,2        3,0         0,8
+Chicken Nachos 3 kpl                      61      210        885        7,8            9,9         0,3     15,7        2,5         0,7
+Freeze Lemon                             300       24        102        0,1           6,0          6,0      0,1        0,0         0,0
+Caramel Apple Empanada                    87      266       1114        3,6           39,1         12,7    10,6        5,3         0,5
+Churros 2 kpl + suklaakastike             60      234        982        3,4           30,3         8,7     11,0        1,6         0,3
+
+SHAREABLES                               PAINO   ENERGIA   ENERGIA   PROTEIINI   HIILIHYDRAATTI   SOKERI   RASVA   TYYDYTTYNEET   SUOLA
+(oletusproteiinilla)                      (g)     (kcal)     (kj)       (g)             (g)         (g)     (g)      RASVAT (g)     (g)
+Nachos Party Box                         495      1411      5904       29,6          135,2         10,6    84,0        25,2        5,4
+Fully Loaded Fries                       416      902       3768       25,8          86,0           5,7    50,3        16,7        2,9
+Nachos Supreme                           281      874       3658       10,1           93,2          7,0    51,5        14,3        2,8
+Chicken Nachos 18 kpl                    363      1261      5306       46,5          59,6           1,7    94,1        15,0        4,4
+Chicken Nachos 6 kpl                     121       421      1770       15,5           19,9          0,6    31,4         5,0        1,5
+Chicken Nachos 3 kpl                      61      210        885        7,8            9,9          0,3    15,7         2,5        0,7
+Crispy Chicken 3 kpl                     154      392       1644       31,2          26,9           1,5    18,0         2,8        2,3
+Churros 6 kpl + 2 suklaakastiketta       164      657       2762        9,5           82,4         21,4    32,4         4,3        1,0
+
+                                         PAINO   ENERGIA   ENERGIA   PROTEIINI   HIILIHYDRAATTI   SOKERI   RASVA   TYYDYTTYNEET   SUOLA
+LISUKKEET                                 (g)     (kcal)     (kj)       (g)             (g)         (g)     (g)      RASVAT (g)     (g)
+Maustetut Ranskalaiset                    110     286       1197        4,3           38,8         0,4     12,6        1,3         0,4
+Maustetut Nachot                          55      273       1149        3,2           36,4         0,7     12,8        1,4         0,7
+Lisukesalaatti                            98       18        74         1,0            2,2         2,1      0,4        0,1         0,3
+Cheesy Topped Fries                       187     419       1749        5,8           43,5         3,9     24,5        8,8         1,1
+Cheesy Topped Nachos                      132     407       1700        4,7           41,0         4,2     24,8        9,0         1,4
+
+DIPIT JA                                 PAINO   ENERGIA   ENERGIA   PROTEIINI   HIILIHYDRAATTI   SOKERI   RASVA   TYYDYTTYNEET   SUOLA
+KASTIKEPUSSIT                             (g)     (kcal)     (kj)       (g)             (g)         (g)     (g)      RASVAT (g)     (g)
+
+California Ranch                          42      254       1045       1,0            3,7          2,7     26,1        2,3         0,7
+Creamy Jalapeno                           42      178        736       0,8            7,8          6,8     15,9        1,5         0,3
+Nachojuustokastike                        42      89         368       1,0            3,3          2,3     8,0         5,0         0,5
+Guacamole                                 42      64         267       0,6            3,1          0,8      5,9        0,9         0,5
+Sour Cream                                42      118        484       1,1            1,6          1,1     11,8        7,6         0,0
+Pico De Gallo                             42       11        44        0,3            1,6          1,5      0,1        0,0         0,2
+Kastikepussi Mild                          7       12         49       0,1            2,6          0,5      0,1        0,0         0,1
+Kastikepussi Fire                          7        2         10       0,1            0,4          0,1     0,6         0,0         0,2
+

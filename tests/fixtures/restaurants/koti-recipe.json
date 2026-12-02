@@ -1,0 +1,797 @@
+{
+  "groups": [
+    {
+      "products": [
+        {
+          "productID": 1087,
+          "name": "Americana",
+          "active": true,
+          "isArchived": false,
+          "isHiddenFromMenu": false,
+          "isInDefaultMenu": true,
+          "slug": "americana",
+          "ingredients": [
+            {
+              "productID": 1087,
+              "ingredientID": 2612,
+              "quantity": 1,
+              "isForced": false,
+              "isDisabled": false,
+              "minQuantity": 0,
+              "maxQuantity": 3,
+              "name": "tomaattikastike"
+            },
+            {
+              "productID": 1087,
+              "ingredientID": 2613,
+              "quantity": 1,
+              "isForced": false,
+              "isDisabled": false,
+              "minQuantity": 0,
+              "maxQuantity": 3,
+              "name": "kinkku"
+            },
+            {
+              "productID": 1087,
+              "ingredientID": 2614,
+              "quantity": 1,
+              "isForced": false,
+              "isDisabled": false,
+              "minQuantity": 0,
+              "maxQuantity": 3,
+              "name": "Aura-sinihomejuusto"
+            },
+            {
+              "productID": 1087,
+              "ingredientID": 2611,
+              "quantity": 1,
+              "isForced": false,
+              "isDisabled": false,
+              "minQuantity": 0,
+              "maxQuantity": 3,
+              "name": "normaali pizzapohja"
+            },
+            {
+              "productID": 1087,
+              "ingredientID": 2608,
+              "quantity": 1,
+              "isForced": false,
+              "isDisabled": false,
+              "minQuantity": 0,
+              "maxQuantity": 3,
+              "name": "ananas"
+            },
+            {
+              "productID": 1087,
+              "ingredientID": 2609,
+              "quantity": 1,
+              "isForced": false,
+              "isDisabled": false,
+              "minQuantity": 0,
+              "maxQuantity": 3,
+              "name": "Kotipizza-juusto"
+            }
+          ],
+          "productSizes": [
+            {
+              "productSizeID": 510,
+              "productCategoryID": 120,
+              "name": "Large",
+              "priceCorrection": 0.0,
+              "minimumPrice": 26.7,
+              "displayOrder": 0,
+              "calculatedPrice": 26.7,
+              "message": "",
+              "productID": 0
+            },
+            {
+              "productSizeID": 511,
+              "productCategoryID": 120,
+              "name": "Medium",
+              "priceCorrection": 0.0,
+              "minimumPrice": 13.8,
+              "displayOrder": 0,
+              "calculatedPrice": 13.8,
+              "message": "",
+              "productID": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ingredients": [
+    {
+      "ingredientID": 2608,
+      "name": "ananas",
+      "energy": 56.0,
+      "protein": 0.5,
+      "carbohydrate": 13.0,
+      "totalFat": 0.5,
+      "fiber": 1.0,
+      "salt": 0.01,
+      "ingredientdosings": [
+        {
+          "dosingID": 5131,
+          "productSizeID": 510,
+          "ingredientID": 2608,
+          "priceWithVAT": 2.0,
+          "dosingInGrams": 80,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5132,
+          "productSizeID": 511,
+          "ingredientID": 2608,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 40,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5282,
+          "productSizeID": 512,
+          "ingredientID": 2608,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 40,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5307,
+          "productSizeID": 514,
+          "ingredientID": 2608,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 40,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5694,
+          "productSizeID": 515,
+          "ingredientID": 2608,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 40,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5841,
+          "productSizeID": 528,
+          "ingredientID": 2608,
+          "priceWithVAT": 2.0,
+          "dosingInGrams": 80,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6199,
+          "productSizeID": 556,
+          "ingredientID": 2608,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 40,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6281,
+          "productSizeID": 557,
+          "ingredientID": 2608,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 40,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6421,
+          "productSizeID": 558,
+          "ingredientID": 2608,
+          "priceWithVAT": 2.0,
+          "dosingInGrams": 80,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6881,
+          "productSizeID": 559,
+          "ingredientID": 2608,
+          "priceWithVAT": 0.7,
+          "dosingInGrams": 20,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        }
+      ]
+    },
+    {
+      "ingredientID": 2609,
+      "name": "Kotipizza-juusto",
+      "energy": 340.0,
+      "protein": 25.0,
+      "carbohydrate": 0.0,
+      "totalFat": 26.0,
+      "fiber": 1.0,
+      "salt": 1.25,
+      "ingredientdosings": [
+        {
+          "dosingID": 6882,
+          "productSizeID": 559,
+          "ingredientID": 2609,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 60,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6420,
+          "productSizeID": 558,
+          "ingredientID": 2609,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 240,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6282,
+          "productSizeID": 557,
+          "ingredientID": 2609,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 120,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6202,
+          "productSizeID": 556,
+          "ingredientID": 2609,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 120,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5840,
+          "productSizeID": 528,
+          "ingredientID": 2609,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 240,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5324,
+          "productSizeID": 515,
+          "ingredientID": 2609,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 120,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5291,
+          "productSizeID": 514,
+          "ingredientID": 2609,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 120,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5264,
+          "productSizeID": 512,
+          "ingredientID": 2609,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 60,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": false
+        },
+        {
+          "dosingID": 5133,
+          "productSizeID": 511,
+          "ingredientID": 2609,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 120,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5130,
+          "productSizeID": 510,
+          "ingredientID": 2609,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 240,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        }
+      ]
+    },
+    {
+      "ingredientID": 2611,
+      "name": "normaali pizzapohja",
+      "energy": 233.0,
+      "protein": 6.8,
+      "carbohydrate": 43.0,
+      "totalFat": 3.0,
+      "fiber": 2.0,
+      "salt": 1.0,
+      "ingredientdosings": [
+        {
+          "dosingID": 6884,
+          "productSizeID": 559,
+          "ingredientID": 2611,
+          "priceWithVAT": 9.5,
+          "dosingInGrams": 175,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6418,
+          "productSizeID": 558,
+          "ingredientID": 2611,
+          "priceWithVAT": 20.9,
+          "dosingInGrams": 350,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6284,
+          "productSizeID": 557,
+          "ingredientID": 2611,
+          "priceWithVAT": 10.9,
+          "dosingInGrams": 175,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6200,
+          "productSizeID": 556,
+          "ingredientID": 2611,
+          "priceWithVAT": 10.9,
+          "dosingInGrams": 175,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5838,
+          "productSizeID": 528,
+          "ingredientID": 2611,
+          "priceWithVAT": 23.7,
+          "dosingInGrams": 700,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5326,
+          "productSizeID": 515,
+          "ingredientID": 2611,
+          "priceWithVAT": 7.5,
+          "dosingInGrams": 175,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5289,
+          "productSizeID": 514,
+          "ingredientID": 2611,
+          "priceWithVAT": 11.9,
+          "dosingInGrams": 350,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5135,
+          "productSizeID": 511,
+          "ingredientID": 2611,
+          "priceWithVAT": 11.6,
+          "dosingInGrams": 175,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5128,
+          "productSizeID": 510,
+          "ingredientID": 2611,
+          "priceWithVAT": 22.3,
+          "dosingInGrams": 350,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5553,
+          "productSizeID": 512,
+          "ingredientID": 2611,
+          "priceWithVAT": 10.5,
+          "dosingInGrams": 175,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        }
+      ]
+    },
+    {
+      "ingredientID": 2612,
+      "name": "tomaattikastike",
+      "energy": 33.0,
+      "protein": 2.6,
+      "carbohydrate": 14.0,
+      "totalFat": 0.8,
+      "fiber": 0.0,
+      "salt": 0.9,
+      "ingredientdosings": [
+        {
+          "dosingID": 5127,
+          "productSizeID": 510,
+          "ingredientID": 2612,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 100,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5136,
+          "productSizeID": 511,
+          "ingredientID": 2612,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 50,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5290,
+          "productSizeID": 514,
+          "ingredientID": 2612,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 50,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5272,
+          "productSizeID": 512,
+          "ingredientID": 2612,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 50,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5837,
+          "productSizeID": 528,
+          "ingredientID": 2612,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 100,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6203,
+          "productSizeID": 556,
+          "ingredientID": 2612,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 50,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6285,
+          "productSizeID": 557,
+          "ingredientID": 2612,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 50,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6417,
+          "productSizeID": 558,
+          "ingredientID": 2612,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 100,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6739,
+          "productSizeID": 515,
+          "ingredientID": 2612,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 70,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6885,
+          "productSizeID": 559,
+          "ingredientID": 2612,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 30,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 7373,
+          "productSizeID": 550,
+          "ingredientID": 2612,
+          "priceWithVAT": 0.0,
+          "dosingInGrams": 50,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        }
+      ]
+    },
+    {
+      "ingredientID": 2613,
+      "name": "kinkku",
+      "energy": 100.0,
+      "protein": 19.0,
+      "carbohydrate": 0.4,
+      "totalFat": 2.6,
+      "fiber": 0.0,
+      "salt": 2.0,
+      "ingredientdosings": [
+        {
+          "dosingID": 6886,
+          "productSizeID": 559,
+          "ingredientID": 2613,
+          "priceWithVAT": 0.7,
+          "dosingInGrams": 25,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6423,
+          "productSizeID": 558,
+          "ingredientID": 2613,
+          "priceWithVAT": 2.0,
+          "dosingInGrams": 90,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6286,
+          "productSizeID": 557,
+          "ingredientID": 2613,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 45,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6201,
+          "productSizeID": 556,
+          "ingredientID": 2613,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 45,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5843,
+          "productSizeID": 528,
+          "ingredientID": 2613,
+          "priceWithVAT": 2.0,
+          "dosingInGrams": 90,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5695,
+          "productSizeID": 515,
+          "ingredientID": 2613,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 45,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5669,
+          "productSizeID": 512,
+          "ingredientID": 2613,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 45,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5317,
+          "productSizeID": 514,
+          "ingredientID": 2613,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 45,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5140,
+          "productSizeID": 510,
+          "ingredientID": 2613,
+          "priceWithVAT": 2.0,
+          "dosingInGrams": 90,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5141,
+          "productSizeID": 511,
+          "ingredientID": 2613,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 45,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        }
+      ]
+    },
+    {
+      "ingredientID": 2614,
+      "name": "Aura-sinihomejuusto",
+      "energy": 340.0,
+      "protein": 18.0,
+      "carbohydrate": 0.0,
+      "totalFat": 29.0,
+      "fiber": 1.0,
+      "salt": 3.1,
+      "ingredientdosings": [
+        {
+          "dosingID": 5142,
+          "productSizeID": 511,
+          "ingredientID": 2614,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 25,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5139,
+          "productSizeID": 510,
+          "ingredientID": 2614,
+          "priceWithVAT": 2.0,
+          "dosingInGrams": 50,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5306,
+          "productSizeID": 514,
+          "ingredientID": 2614,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 25,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5266,
+          "productSizeID": 512,
+          "ingredientID": 2614,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 25,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5696,
+          "productSizeID": 515,
+          "ingredientID": 2614,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 25,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5842,
+          "productSizeID": 528,
+          "ingredientID": 2614,
+          "priceWithVAT": 2.0,
+          "dosingInGrams": 50,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 5993,
+          "productSizeID": 550,
+          "ingredientID": 2614,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 15,
+          "maxQuantity": 1,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6287,
+          "productSizeID": 557,
+          "ingredientID": 2614,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 25,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6229,
+          "productSizeID": 556,
+          "ingredientID": 2614,
+          "priceWithVAT": 1.0,
+          "dosingInGrams": 25,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6422,
+          "productSizeID": 558,
+          "ingredientID": 2614,
+          "priceWithVAT": 2.0,
+          "dosingInGrams": 50,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        },
+        {
+          "dosingID": 6887,
+          "productSizeID": 559,
+          "ingredientID": 2614,
+          "priceWithVAT": 0.7,
+          "dosingInGrams": 15,
+          "maxQuantity": 3,
+          "minQuantity": 0,
+          "active": true
+        }
+      ]
+    }
+  ]
+}

@@ -1791,6 +1791,7 @@ body{
 <script src="tdee.js"></script>
 <script src="tdee-local.js"></script>
 <script src="packaged-food.js"></script>
+<script src="restaurant-extra.js"></script>
 <script src="restaurant-catalog.js"></script>
 <script src="restaurant-food.js"></script>
 <script src="text-food.js"></script>
@@ -4726,7 +4727,7 @@ document.getElementById('restaurantMatchOverlay').addEventListener('click',event
 async function lookupRestaurantFood(description,request,session){
   const direct=RestaurantFood.source(description);
   if(direct)return RestaurantFood.lookup(description,readRestaurantPublic);
-  if(!restaurantCatalogClient)restaurantCatalogClient=RestaurantCatalog.create(readRestaurantPublic,async()=>{const r=await fetch('subway-reference.json');if(!r.ok)throw Error('Subway reference file is unavailable.');return r.json();});
+  if(!restaurantCatalogClient)restaurantCatalogClient=RestaurantCatalog.create(readRestaurantPublic,async()=>{const r=await fetch('subway-reference.json');if(!r.ok)throw Error('Subway reference file is unavailable.');return r.json();},async file=>{const r=await fetch(file);if(!r.ok)throw Error('Restaurant reference file is unavailable.');return r.json();});
   return restaurantCatalogClient.lookup(description,(items,chain,message)=>{
     if(!isLoadingRequestActive(request)||!scanPhotoSessionActive(session))return null;
     return chooseRestaurantMatch(items,chain,message,()=>isLoadingRequestActive(request)&&scanPhotoSessionActive(session));
@@ -4752,26 +4753,37 @@ async function estimateTextFood(description){
     'Use the exact brand, product and country when specified, but do not claim official or verified values from memory. You have no web search tool and cannot read links in this request. State assumptions in notes. Salt is grams of salt, not sodium milligrams. Return food_name, unit, quantity, estimated_weight_g, notes, calories, protein, carbs, fat, fiber and salt.';
   return withRetry(async()=>{const result=await callAIRaw([{text:prompt}],true,TextFood.schema());return TextFood.parse(result.text);},1);
 }
+let restaurantNameIndex=null;
 async function addTextToMulti(description){
   const session=multiPhotoSession;
-  let official;
+  let official,lookupDescription=description;
   try{official=RestaurantCatalog.chainFor(description)||RestaurantFood.source(description);}catch(error){showErrorModal(error.message,'Official restaurant import');return false;}
-  if(!official&&/https?:\/\//i.test(description)){showErrorModal('Official imports support Finnish McDonald’s, Burger King and Subway products. For other foods, enter a food description for an AI estimate or add the nutrition manually.','Unsupported restaurant link');return false;}
-  const packaged=!official&&PackagedFood.query(description);
-  if(!official&&!packaged&&!requireAIKey())return false;
-  const loadingRequest=showLoadingOverlay(official?'Reading official nutrition…':packaged?'Searching product labels…':'Getting estimate…');
+  if(!official&&/https?:\/\//i.test(description)){showErrorModal('This restaurant link is not supported. Search its product name, scan the barcode or enter nutrition manually.','Unsupported restaurant link');return false;}
+  const loadingRequest=showLoadingOverlay('Finding nutrition…');
+  const active=()=>isLoadingRequestActive(loadingRequest)&&scanPhotoSessionActive(session);
   try{
-    let result=official?await lookupRestaurantFood(description,loadingRequest,session):packaged?await lookupPackagedFood(description,loadingRequest,session):await estimateTextFood(description);
+    if(!official){
+      if(!restaurantNameIndex){const r=await fetch('restaurant-names.json');if(!r.ok)throw Error('Restaurant name index is unavailable.');restaurantNameIndex=await r.json();}
+      if(!active())return false;
+      const matches=RestaurantExtra.nameMatches(description,restaurantNameIndex),chains=[...new Set(matches.map(m=>m.chain))];
+      let chain=chains.length===1?chains[0]:null;
+      if(chains.length>1){
+        const selected=await chooseRestaurantMatch(chains.map(c=>({name:(RestaurantExtra.info[c]?.name||{mcd:'McDonalds',bk:'Burger King',subway:'Subway'}[c])+' — '+description,chain:c})),'restaurant','This name appears at more than one restaurant. Choose the correct chain.',active);
+        if(!active()||!selected)return false;
+        if(!selected.estimate)chain=selected.chain;
+        else {if(!requireAIKey())return false;const result=await estimateTextFood(description);if(!active())return false;addItem({...result,query:description});return true;}
+      }
+      if(chain){official=chain;const label=RestaurantExtra.info[chain]?.name||{mcd:'McDonalds',bk:'Burger King',subway:'Subway'}[chain];const count=description.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x\s*)?/);lookupDescription=(count?count[1]+' ':'')+label+' '+RestaurantExtra.canonicalName(description,matches.find(m=>m.chain===chain));}
+    }
+    const packaged=!official&&PackagedFood.query(description);
+    if(!official&&!packaged&&!requireAIKey())return false;
+    document.getElementById('photoLoadingTitle').textContent=official?'Reading official nutrition…':packaged?'Searching product labels…':'Getting estimate…';
+    let result=official?await lookupRestaurantFood(lookupDescription,loadingRequest,session):packaged?await lookupPackagedFood(description,loadingRequest,session):await estimateTextFood(description);
     if(result?.useAI){if(!requireAIKey())return false;document.getElementById('photoLoadingTitle').textContent='Getting AI estimate…';result=await estimateTextFood(description);}
-    if(!result)return false;
-    if(!isLoadingRequestActive(loadingRequest)||!scanPhotoSessionActive(session))return false;
-    const index=multiPhotoItems.length;
-    addItem({...result,query:description});
-    revealScanItem(index);return true;
-  }catch(error){
-    if(isLoadingRequestActive(loadingRequest)&&scanPhotoSessionActive(session))showErrorModal(error.message||String(error),official?'Official nutrition unavailable':'Food estimate failed');
-    return false;
-  }finally{hideLoadingOverlay(loadingRequest);}
+    if(!result||!active())return false;
+    const index=multiPhotoItems.length;addItem({...result,query:description});revealScanItem(index);return true;
+  }catch(error){if(active())showErrorModal(error.message||String(error),official?'Official nutrition unavailable':'Food lookup failed');return false;}
+  finally{hideLoadingOverlay(loadingRequest);}
 }
 
 function scanPhotoSessionActive(session){
