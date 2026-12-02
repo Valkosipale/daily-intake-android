@@ -1,4 +1,4 @@
-name: Correct alcohol calories and serving units
+name: Default pints to UK imperial measure
 
 on:
   push:
@@ -134,19 +134,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-alcohol-calories-debug.apk
-          sha256sum daily-intake-alcohol-calories-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-uk-pint-debug.apk
+          sha256sum daily-intake-uk-pint-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Adds explicit alcohol energy and metric volume handling. A plain unsweetened spirit with specified volume and ABV is calculated locally: ml x ABV/100 x0.789 x7. 3cl50% ABV is82.845 kcal, displayed82.85 and logged83, not3g or0.36kcal. No AI key or request is needed for this calculation. Per-item counts remain distinct from volume, and gram weight is not invented.
+          Pint now defaults to the UK imperial pint:568.26125ml, displayed568.26ml. UK, British and imperial wording use the same size. This is enforced locally when normalizing AI drink responses, and the request instructions use the same default. Explicit metric amounts override a pint label. A US/American pint is only used when explicitly requested.
 
-          Beer, wine, cider, liqueurs, sweetened/flavoured spirits and cocktails use structured AI drink/recipe metadata. The app calculates ethanol energy plus energy from estimated carbs/protein/fat/fibre; zero macros cannot erase alcohol calories. Cocktail ingredients retain their own volumes and strengths. Explicit serving information takes priority and invalid units/metadata are rejected. Label/barcode energy totals remain unchanged and are not double-counted. Recipe/sugar/serving assumptions remain clearly labelled estimates, not guaranteed exact manufacturer values.
+          Two pints changes quantity once; half a pint uses half of one full-pint item. No liquid volume is treated as gram weight. Retains the previous alcohol energy calculation, estimate labelling, count handling, editing, stored user data and update signing key.
 
-          Existing bad entries can be corrected via re-analysis and pencil Ask AI, including changing an erroneous gram basis to a per-item serving. Logged edits still require Save and retain the same entry ID. Preserves prior features, stored history and the update signing key.
-
-          All163 automated tests passed. Mocked browser checks verified the reported case, no-key/no-request plain-spirit calculation, unit-toggle safety,83kcal save, log/scan-pencil/re-analysis repairs, beer and cocktail energy, and normal food/edit regressions. No paid live AI request was made. See docs/ALCOHOL-CALCULATIONS.md for formulas and limitations.
+          All166 automated tests passed. Mocked browser checks verified default/UK pint requests,568.26ml overriding a model500ml serving, quantity2 scaling once, explicit500ml priority, blank gram weight and the previous alcohol/UI regressions. No paid live AI request was made.
           NOTES
-          if gh release view alcohol-calories-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload alcohol-calories-preview-2026-12-02 daily-intake-alcohol-calories-debug.apk SHA256SUMS --clobber
+          if gh release view uk-pint-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload uk-pint-preview-2026-12-02 daily-intake-uk-pint-debug.apk SHA256SUMS --clobber
           else
-            gh release create alcohol-calories-preview-2026-12-02 daily-intake-alcohol-calories-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Correct alcohol energy and cl ml serving units' --notes-file release-notes.md --prerelease --latest=false
+            gh release create uk-pint-preview-2026-12-02 daily-intake-uk-pint-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'UK pint default for beer and cider' --notes-file release-notes.md --prerelease --latest=false
           fi
