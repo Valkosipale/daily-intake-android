@@ -11,13 +11,22 @@
     const words=norm(text);if(!words)return null;
     return {text:words,weight:weight?num(weight[1]):null};
   }
+  // Only an explicit count on the label establishes the weight of one piece.
+  function labelledPieces(p){
+    const text=String(p.serving_size||'');
+    const count=text.match(/(?:^|[^\d.,])(\d+)\s*(?:pieces?|bars?|mints?|pcs?|kpl|palaa|pala|st[uü]ck|st[ .]|bitar)\b/i);
+    const grams=text.match(/(\d+(?:[.,]\d+)?)\s*g\b/i);
+    const weight=grams?num(grams[1]):p.serving_quantity_unit==='g'?num(p.serving_quantity):null;
+    const n=count?Number(count[1]):0;
+    return n>0&&n<=1000&&weight>0?{count:n,grams:weight,pieceGrams:weight/n}:null;
+  }
   function options(p){
     const result=[],quantity=String(p.quantity||''),servingText=String(p.serving_size||'');
     const add=(kind,amount,unit,label)=>{if(amount>0&&!result.some(o=>o.amount===amount&&o.unit===unit))result.push({kind,amount,unit,label});};
     const multi=quantity.match(/(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*g\b/i);
     if(multi&&Number(multi[1])>1)add('piece',num(multi[2]),'g','one piece/bar from '+quantity);
-    const explicit=servingText.match(/(\d+(?:[.,]\d+)?)\s*(?:pieces?|bars?|pcs?|kpl)\b/i),sg=servingText.match(/(\d+(?:[.,]\d+)?)\s*g\b/i);
-    if(explicit&&sg)add('piece',num(sg[1])/num(explicit[1]),'g','one labelled piece/bar');
+    const explicit=labelledPieces(p),sg=servingText.match(/(\d+(?:[.,]\d+)?)\s*g\b/i);
+    if(explicit)add('piece',explicit.pieceGrams,'g','one labelled piece');
     const net=p.product_quantity_unit==='g'?num(p.product_quantity):quantity.match(/^(\d+(?:[.,]\d+)?)\s*g\b/i)?.[1];
     const pack=num(net)||(multi?Number(multi[1])*num(multi[2]):null),servingG=sg?num(sg[1]):p.serving_quantity_unit==='g'?num(p.serving_quantity):null;
     if(!servingG||pack>=servingG)add('pack',pack,'g','whole pack'+(quantity?' ('+quantity+')':''));
@@ -76,6 +85,15 @@
       item.unit='g';item.grams=String(portion.amount);
       for(const [,field] of fields) if(item[field+'Per100']==='' && item[field+'PerItem']!=='') item[field+'Per100']=item[field+'PerItem']*100/portion.amount;
     }
+    const pieces=labelledPieces(p);
+    if(pieces && portion.unit==='g' && portion.kind==='serving' && Math.abs(portion.amount-pieces.grams)<0.01){
+      item.itemWeightG=String(pieces.pieceGrams);
+      item.quantity=String(pieces.count);
+      for(const [,field] of fields) if(item[field+'PerItem']!=='') item[field+'PerItem']/=pieces.count;
+      item.productContext.labelPieceCount=pieces.count;
+      item.productContext.labelPieceWeightG=pieces.pieceGrams;
+      item.hint+=' This serving contains '+pieces.count+' pieces. Per item means one piece ('+pieces.pieceGrams+'g).';
+    }
     item.productContext.missingNutrients=missing;
     if(missing.length)item.hint+=' Not listed: '+missing.join(', ')+'. Blank values are unknown, not confirmed zero.';
     return item;
@@ -91,5 +109,5 @@
     const words=q.text.split(' ');
     return candidates(hits.filter(p=>words.every(w=>norm((p.product_name||'')+' '+(p.brands||[])).includes(w))));
   }
-  const api={query,options,candidates,products,portionName,toItem,search};root.PackagedFood=api;if(typeof module==='object')module.exports=api;
+  const api={query,labelledPieces,options,candidates,products,portionName,toItem,search};root.PackagedFood=api;if(typeof module==='object')module.exports=api;
 })(typeof window==='object'?window:globalThis);

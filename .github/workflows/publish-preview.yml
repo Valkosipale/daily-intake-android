@@ -1,4 +1,4 @@
-name: Package grams and item conversion
+name: Label serving piece counts
 
 on:
   push:
@@ -134,15 +134,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-package-units-debug.apk
-          sha256sum daily-intake-package-units-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-piece-counts-debug.apk
+          sha256sum daily-intake-piece-counts-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Packaged foods with a known gram portion default to Per 100g with the selected bag/portion weight filled in. Per-item nutrition and one-item weight remain available. Logged-food editor toggles now convert nutrition and amount together, preserving the consumed portion. Existing packaged item entries open in grams when their saved portion weight is known. Unknown item weights are not guessed.
+          Explicit label serving counts now distinguish individual pieces from servings. A labelled serving of 2 mints weighing 16.6g retains 16.6g in gram mode and becomes quantity2, 8.3g per item and half the serving nutrition in item mode. Recognizes common piece/mint/bar count terms. Unknown counts are not inferred from the brand or serving grams alone. The key-free barcode database must contain the explicit count for automatic conversion; this does not add counts absent from that source.
 
-          Automated tests passed, including a 70g bag round trip. Browser checks verified existing-entry editing, 70g/one bag switching, half-bag quantity and saved calories/weight. Retains local data and update signing key.
+          Automated tests passed for serving/piece conversion, missing counts, missing weights and existing features. Browser checks verified scan, saved entry and editor quantity/weight/calories. Local records and update signing are retained.
           NOTES
-          if gh release view package-units-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload package-units-preview-2026-12-02 daily-intake-package-units-debug.apk SHA256SUMS --clobber
+          if gh release view piece-counts-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload piece-counts-preview-2026-12-02 daily-intake-piece-counts-debug.apk SHA256SUMS --clobber
           else
-            gh release create package-units-preview-2026-12-02 daily-intake-package-units-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Package grams and item conversion' --notes-file release-notes.md --prerelease --latest=false
+            gh release create piece-counts-preview-2026-12-02 daily-intake-piece-counts-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Label serving piece counts' --notes-file release-notes.md --prerelease --latest=false
           fi
