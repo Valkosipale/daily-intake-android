@@ -14,7 +14,7 @@
   // Only an explicit count on the label establishes the weight of one piece.
   function labelledPieces(p){
     const text=String(p.serving_size||'');
-    const count=text.match(/(?:^|[^\d.,])(\d+)\s*(?:pieces?|bars?|mints?|pcs?|kpl|palaa|pala|st[uü]ck|st[ .]|bitar)\b/i);
+    const count=text.match(/(?:^|[^\d.,])(\d+)\s*(?:pieces?|bars?|mints?|sweets?|chocolates?|pcs?|kpl|palaa|pala|st[uü]ck|st[ .]|bitar)\b/i);
     const grams=text.match(/(\d+(?:[.,]\d+)?)\s*g\b/i);
     const weight=grams?num(grams[1]):p.serving_quantity_unit==='g'?num(p.serving_quantity):null;
     const n=count?Number(count[1]):0;
