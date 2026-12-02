@@ -1528,6 +1528,7 @@ body{
   <div class="data-box multi-photo-box">
     <div class="data-title">Scan food</div>
     <p class="data-desc">Add each item by photo, barcode or a short description. One item or several, mixed freely. Choose Per 100g or Per item for each food, then enter grams or quantity. Tap ✎ on an item to correct it or ask AI a question.</p>
+    <p id="scanStatus" class="data-desc" role="status" aria-live="polite" hidden style="color:var(--ink);border:1px solid var(--hair);padding:10px 12px;"></p>
     <div id="scanAddToolbar">
       <button type="button" id="scanAddMoreBtn" class="backup-btn" aria-expanded="true" aria-controls="scanAddControls" hidden>Add more food</button>
       <div id="scanAddControls">
@@ -4572,6 +4573,7 @@ function openMultiModal(focusText){
   closeCameraBatch();
   closePhotoSource();
   multiPhotoSession++;
+  setScanStatus('');
   barcodeScanSession=null;
   document.getElementById('multiBarcodeAddBtn').disabled=false;
   scanAddControlsExpanded=true;
@@ -4704,6 +4706,13 @@ async function lookupPackagedFood(description,request,session,preloadedChoices,p
   return null;
 }
 
+function setScanStatus(message){
+  const status=document.getElementById('scanStatus');
+  status.textContent=message;
+  status.hidden=!message;
+  if(message)status.scrollIntoView({block:'nearest'});
+}
+
 async function addBarcodeToMulti(rawCode){
   const session=multiPhotoSession;
   if(!scanPhotoSessionActive(session)) return false;
@@ -4713,9 +4722,10 @@ async function addBarcodeToMulti(rawCode){
     scanAddControlsExpanded=false;syncScanAddControls();revealScanItem(existing);
     showToast('Already added — adjust its grams or quantity');return false;
   }
+  setScanStatus('');
   const result=await fetchBarcodeResult(code,()=>scanPhotoSessionActive(session));
   if(!result||!scanPhotoSessionActive(session)) return false;
-  if(result.notFound){showToast('Barcode not found');return false;}
+  if(result.notFound){setScanStatus('Barcode not found');return false;}
   const index=multiPhotoItems.length;
   let fields;
   try{fields=await chooseLabelPortion(result.labelProduct,session);}catch(error){showErrorModal(error.message,'Product portion unavailable');return false;}

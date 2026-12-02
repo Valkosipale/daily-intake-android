@@ -1,4 +1,4 @@
-name: Simple barcode not found message
+name: Show barcode status inside Scan food
 
 on:
   push:
@@ -134,15 +134,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-barcode-not-found-debug.apk
-          sha256sum daily-intake-barcode-not-found-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-scan-status-debug.apk
+          sha256sum daily-intake-scan-status-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Missing barcode records simply show Barcode not found and stop. No AI offer, description dialog or automatic AI fallback. Photo scanning remains available separately. Known barcode choices retain existing portion/piece handling. Explicitly chosen AI estimates for known product portion menus retain AI source labels rather than being labelled product database data.
+          Barcode not found appears as an inline status inside the active Scan food dialog rather than as a toast behind it. The message remains visible until another barcode lookup or a new scan session. No AI offer or request is added. Existing food records and update signing retained.
 
-          Automated tests and focused browser checks passed for missing barcode/no request/no item, known barcode label gram defaults, and AI provenance. Existing data and signing key retained.
+          Automated tests passed. Browser checks verified active-dialog placement, visibility, no AI request/item for missing barcodes, and reset on next lookup or reopening.
           NOTES
-          if gh release view barcode-not-found-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload barcode-not-found-preview-2026-12-02 daily-intake-barcode-not-found-debug.apk SHA256SUMS --clobber
+          if gh release view scan-status-preview-2026-12-02 >/dev/null 2>&1; then
+            gh release upload scan-status-preview-2026-12-02 daily-intake-scan-status-debug.apk SHA256SUMS --clobber
           else
-            gh release create barcode-not-found-preview-2026-12-02 daily-intake-barcode-not-found-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Simple barcode not found message' --notes-file release-notes.md --prerelease --latest=false
+            gh release create scan-status-preview-2026-12-02 daily-intake-scan-status-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Show barcode status inside Scan food' --notes-file release-notes.md --prerelease --latest=false
           fi
