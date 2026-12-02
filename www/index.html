@@ -2334,6 +2334,7 @@ document.getElementById('editAIAskBtn').addEventListener('click',async()=>{
       setEntryUnit('item');document.getElementById('fGrams').value='1';
     }
     if(reply.nutrition){
+      if(reply.photoCorrection)editAIDrinkContext={name:reply.nutrition.name,context:reply.photoCorrection};
       document.getElementById('fName').value=reply.nutrition.name;
       for(const field of SCAN_NUTRIENTS)document.getElementById(fields.find(([key])=>key===field.key)[1]).value=formatScanValue(reply.nutrition[field[unit]]);
     }
@@ -4526,7 +4527,7 @@ async function requestItemQuestion(question, item, amount, notes, unit = 'g', it
   },required:['answer','nutrition_update','estimated_grams','estimated_quantity']};
   return withRetry(async ()=>{
     const result = await callAIRaw(parts, true, responseSchema);
-    return parseItemQuestionReply(result.text,unit);
+    const reply=parseItemQuestionReply(result.text,unit);if(Array.isArray(photo)&&photo.length&&reply.nutrition)reply.photoCorrection={source:'AI correction from attached photos',weightIsEstimate:reply.grams!==null};return reply;
   }, 1);
 }
 
@@ -5321,7 +5322,8 @@ async function reanalyzeScanItem(id){
       if(draft.name!==reply.nutrition.name)draft.productContext=null;
       draft.name = reply.nutrition.name;
       applyScanNutrition(draft,reply.nutrition);
-      draft.hint = '';
+      draft.hint = reply.photoCorrection?'AI correction from attached photos — review the label transcription and estimates.':'';
+      if(reply.photoCorrection){draft.source='photo';draft.productContext=reply.photoCorrection;}
     }
     draft.notes = [...(item.notes || []),comment];
     draft.reanalyzeAnswer = reply.answer;
@@ -5489,6 +5491,7 @@ document.getElementById('photoResultUseBtn').addEventListener('click', ()=>{
   if(pendingNutritionChanged) applyScanNutrition(item,lastPhotoResult);
   if(pendingItemAmount !== null) item[pendingItemUnit === 'item' ? 'quantity' : 'grams'] = pendingItemAmount;
   if(pendingNutritionChanged) item.hint = '';
+  if(pendingNutritionChanged&&lastPhotoResult.photoCorrection){item.source='photo';item.productContext=lastPhotoResult.photoCorrection;item.hint=lastPhotoResult.hint;}
   item.notes = refinementNotes.slice();
   closeItemEditor();
   renderMultiPhotoList();
@@ -5519,6 +5522,7 @@ document.getElementById('photoAskBtn').addEventListener('click', async ()=>{
     if(reply.nutrition){
       if(reply.nutrition.name !== lastPhotoResult.name && reply.grams === null){pendingItemWeightG = null;pendingWeightSuggested = false;}
       lastPhotoResult = reply.nutrition;
+      if(reply.photoCorrection){lastPhotoResult.photoCorrection=reply.photoCorrection;lastPhotoResult.hint='AI correction from attached photos — review the label transcription and estimates.';}
       pendingNutritionChanged = true;
     }
     if(pendingItemUnit === 'item'){
