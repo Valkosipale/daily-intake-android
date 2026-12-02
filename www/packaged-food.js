@@ -56,10 +56,8 @@
     }
     const variant=row=>norm(String(row.product.product_name).replace(/\b\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l)\b/gi,''));
     const score=row=>{const title=variant(row);return (title===q?0:title.startsWith(q)?1:2)*1000+title.length;};
-    // Compare numerical sizes only within a product variant and the same unit.
-    // A serving is still labelled as a serving; ml is never treated as grams.
-    const unitRank=row=>row.displaySize?.unit==='g'?0:row.displaySize?.unit==='ml'?1:2;
-    return [...groups.values()].sort((a,b)=>score(a)-score(b)||variant(a).localeCompare(variant(b))||unitRank(a)-unitRank(b)||(a.displaySize?.amount??Number.MAX_VALUE)-(b.displaySize?.amount??Number.MAX_VALUE)||a.code.localeCompare(b.code));
+    const order=root.SearchOrder||(typeof require==='function'?require('./search-order.js'):null);
+    return order.sort([...groups.values()],(a,b)=>score(a)-score(b)||variant(a).localeCompare(variant(b))||a.code.localeCompare(b.code));
   }
   function toItem(product,portion){
     const p=normalizedProduct(product),n=p.nutriments||{},fields=[['energy-kcal','cal'],['proteins','protein'],['carbohydrates','carbs'],['fat','fat'],['fiber','fiber'],['salt','salt']],missing=[];

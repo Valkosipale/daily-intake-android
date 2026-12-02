@@ -1145,7 +1145,8 @@
     "aliases": [
       "Grand Cheesesteak",
       "Grand Steak SubPanini"
-    ]
+    ],
+    "weightG": 220
   },
   {
     "chain": "subway",
@@ -1153,7 +1154,8 @@
     "aliases": [
       "Chick'n'Blues",
       "Chick 'N' Blues SubPanini"
-    ]
+    ],
+    "weightG": 239
   },
   {
     "chain": "subway",
@@ -1161,7 +1163,8 @@
     "aliases": [
       "Big Mamma Mia",
       "Big Mamma Mia SubPanini"
-    ]
+    ],
+    "weightG": 192
   },
   {
     "chain": "subway",
@@ -1169,7 +1172,8 @@
     "aliases": [
       "American Steakhouse Melt",
       "American Steakhouse Melt Sub"
-    ]
+    ],
+    "weightG": 201
   },
   {
     "chain": "subway",
@@ -1177,7 +1181,8 @@
     "aliases": [
       "Kana Fajita",
       "Chicken Fajita Sub"
-    ]
+    ],
+    "weightG": 211
   },
   {
     "chain": "subway",
@@ -1185,7 +1190,8 @@
     "aliases": [
       "Kana Teriyaki",
       "Chicken Teriyaki Sub"
-    ]
+    ],
+    "weightG": 226
   },
   {
     "chain": "subway",
@@ -1193,7 +1199,8 @@
     "aliases": [
       "Kinkku",
       "Ham Sub"
-    ]
+    ],
+    "weightG": 194
   },
   {
     "chain": "subway",
@@ -1201,7 +1208,8 @@
     "aliases": [
       "Italian B.M.T.®",
       "Italian B.M.T.® Sub"
-    ]
+    ],
+    "weightG": 216
   },
   {
     "chain": "subway",
@@ -1209,7 +1217,8 @@
     "aliases": [
       "Nacho Kana",
       "Nacho Chicken Sub"
-    ]
+    ],
+    "weightG": 207
   },
   {
     "chain": "subway",
@@ -1217,7 +1226,8 @@
     "aliases": [
       "Kananrinta",
       "Chicken Breast Sub"
-    ]
+    ],
+    "weightG": 209
   },
   {
     "chain": "subway",
@@ -1225,7 +1235,8 @@
     "aliases": [
       "Meatball Marinara",
       "Meatball Marinara Sub"
-    ]
+    ],
+    "weightG": 204
   },
   {
     "chain": "subway",
@@ -1233,7 +1244,8 @@
     "aliases": [
       "Korean Pork",
       "Korean Pork Sub"
-    ]
+    ],
+    "weightG": 221
   },
   {
     "chain": "subway",
@@ -1241,7 +1253,8 @@
     "aliases": [
       "Korean Kana",
       "Korean Chicken Sub"
-    ]
+    ],
+    "weightG": 223
   },
   {
     "chain": "subway",
@@ -1249,7 +1262,8 @@
     "aliases": [
       "Spicy Italian",
       "Spicy Italian Sub"
-    ]
+    ],
+    "weightG": 200
   },
   {
     "chain": "subway",
@@ -1257,7 +1271,8 @@
     "aliases": [
       "Kasvispihvi",
       "Spicy Vegan Patty Sub"
-    ]
+    ],
+    "weightG": 237
   },
   {
     "chain": "subway",
@@ -1265,7 +1280,8 @@
     "aliases": [
       "Steak & Cheese",
       "Steak & Cheese Sub"
-    ]
+    ],
+    "weightG": 220
   },
   {
     "chain": "subway",
@@ -1273,7 +1289,8 @@
     "aliases": [
       "Subway Melt™",
       "Subway Melt Sub"
-    ]
+    ],
+    "weightG": 208
   },
   {
     "chain": "subway",
@@ -1281,7 +1298,8 @@
     "aliases": [
       "NoChicken Teriyaki",
       "NoChicken Teriyaki Sub"
-    ]
+    ],
+    "weightG": 226
   },
   {
     "chain": "subway",
@@ -1289,7 +1307,8 @@
     "aliases": [
       "Tonnikala",
       "Tuna Sub (with Lite Mayonaise)"
-    ]
+    ],
+    "weightG": 226
   },
   {
     "chain": "subway",
@@ -1297,7 +1316,8 @@
     "aliases": [
       "Kalkkuna",
       "Turkey Breast Sub"
-    ]
+    ],
+    "weightG": 209
   },
   {
     "chain": "subway",
@@ -1305,7 +1325,8 @@
     "aliases": [
       "Veggie Delite®",
       "Veggie Delite® Sub"
-    ]
+    ],
+    "weightG": 152
   },
   {
     "chain": "subway",
@@ -1313,7 +1334,8 @@
     "aliases": [
       "MINI Kinkku",
       "MINI Ham Sub (10cm)"
-    ]
+    ],
+    "weightG": 128
   },
   {
     "chain": "subway",
@@ -1321,7 +1343,8 @@
     "aliases": [
       "MINI Kalkkuna",
       "MINI Turkey Breast Sub (10cm)"
-    ]
+    ],
+    "weightG": 107
   },
   {
     "chain": "subway",
@@ -1329,7 +1352,8 @@
     "aliases": [
       "MINI Veggie Delite®",
       "MINI Veggie Delite Sub (10cm)"
-    ]
+    ],
+    "weightG": 105
   },
   {
     "chain": "subway",
@@ -1337,7 +1361,8 @@
     "aliases": [
       "American Steakhouse Melt",
       "American Steakhouse Melt Salad (with"
-    ]
+    ],
+    "weightG": 319
   },
   {
     "chain": "subway",
@@ -1345,7 +1370,8 @@
     "aliases": [
       "Kana Fajita",
       "Chicken Fajita Salad"
-    ]
+    ],
+    "weightG": 326
   },
   {
     "chain": "subway",
@@ -1353,7 +1379,8 @@
     "aliases": [
       "Kana Teriyaki",
       "Chicken Teriyaki Salad"
-    ]
+    ],
+    "weightG": 344
   },
   {
     "chain": "subway",
@@ -1361,7 +1388,8 @@
     "aliases": [
       "Kinkku",
       "Ham Salad"
-    ]
+    ],
+    "weightG": 312
   },
   {
     "chain": "subway",
@@ -1369,7 +1397,8 @@
     "aliases": [
       "Italian B.M.T.®",
       "Italian B.M.T.® Salad"
-    ]
+    ],
+    "weightG": 334
   },
   {
     "chain": "subway",
@@ -1377,7 +1406,8 @@
     "aliases": [
       "Nacho Kana",
       "Nacho Chicken Salad"
-    ]
+    ],
+    "weightG": 350
   },
   {
     "chain": "subway",
@@ -1385,7 +1415,8 @@
     "aliases": [
       "Kananrinta",
       "Chicken Breast Salad"
-    ]
+    ],
+    "weightG": 352
   },
   {
     "chain": "subway",
@@ -1393,7 +1424,8 @@
     "aliases": [
       "Meatball Marinara",
       "Meatball Marinara Salad"
-    ]
+    ],
+    "weightG": 236
   },
   {
     "chain": "subway",
@@ -1401,7 +1433,8 @@
     "aliases": [
       "Korean Pork",
       "Korean Pork Salad"
-    ]
+    ],
+    "weightG": 288
   },
   {
     "chain": "subway",
@@ -1409,7 +1442,8 @@
     "aliases": [
       "Korean Kana",
       "Korean Chicken Salad"
-    ]
+    ],
+    "weightG": 334
   },
   {
     "chain": "subway",
@@ -1417,7 +1451,8 @@
     "aliases": [
       "Spicy Italian",
       "Spicy Italian Salad"
-    ]
+    ],
+    "weightG": 318
   },
   {
     "chain": "subway",
@@ -1425,7 +1460,8 @@
     "aliases": [
       "Kasvispihvi",
       "Spicy Vegan Patty Salad"
-    ]
+    ],
+    "weightG": 355
   },
   {
     "chain": "subway",
@@ -1433,7 +1469,8 @@
     "aliases": [
       "Steak & Cheese",
       "Steak & Cheese Salad"
-    ]
+    ],
+    "weightG": 338
   },
   {
     "chain": "subway",
@@ -1441,7 +1478,8 @@
     "aliases": [
       "Subway Melt™",
       "Subway Melt Salad (with Cheese)"
-    ]
+    ],
+    "weightG": 326
   },
   {
     "chain": "subway",
@@ -1449,7 +1487,8 @@
     "aliases": [
       "No Chicken Teriyaki",
       "No Chicken Teriyaki Salad"
-    ]
+    ],
+    "weightG": 311
   },
   {
     "chain": "subway",
@@ -1457,7 +1496,8 @@
     "aliases": [
       "Tonnikala",
       "Tuna Salad (with Lite Mayonaise)"
-    ]
+    ],
+    "weightG": 344
   },
   {
     "chain": "subway",
@@ -1465,7 +1505,8 @@
     "aliases": [
       "Kalkkuna",
       "Turkey Breast Salad"
-    ]
+    ],
+    "weightG": 280
   },
   {
     "chain": "subway",
@@ -1473,7 +1514,8 @@
     "aliases": [
       "Veggie Delite®",
       "Veggie Delite Salad"
-    ]
+    ],
+    "weightG": 270
   },
   {
     "chain": "subway",
@@ -1481,7 +1523,8 @@
     "aliases": [
       "American Steakhouse Melt",
       "American Steakhouse Melt Wrap (with"
-    ]
+    ],
+    "weightG": 256
   },
   {
     "chain": "subway",
@@ -1489,7 +1532,8 @@
     "aliases": [
       "Kana Fajita",
       "Chicken Fajita Wrap"
-    ]
+    ],
+    "weightG": 282
   },
   {
     "chain": "subway",
@@ -1497,7 +1541,8 @@
     "aliases": [
       "Kana Teriyaki",
       "Chicken Teriyaki Wrap"
-    ]
+    ],
+    "weightG": 318
   },
   {
     "chain": "subway",
@@ -1505,7 +1550,8 @@
     "aliases": [
       "Kinkku",
       "Ham Wrap"
-    ]
+    ],
+    "weightG": 254
   },
   {
     "chain": "subway",
@@ -1513,7 +1559,8 @@
     "aliases": [
       "Italian B.M.T.®",
       "Italian B.M.T.® Wrap"
-    ]
+    ],
+    "weightG": 298
   },
   {
     "chain": "subway",
@@ -1521,7 +1568,8 @@
     "aliases": [
       "Nacho Kana",
       "Nacho Chicken Wrap"
-    ]
+    ],
+    "weightG": 285
   },
   {
     "chain": "subway",
@@ -1529,7 +1577,8 @@
     "aliases": [
       "Kananrinta",
       "Chicken Breast Wrap"
-    ]
+    ],
+    "weightG": 301
   },
   {
     "chain": "subway",
@@ -1537,7 +1586,8 @@
     "aliases": [
       "Meatball Marinara",
       "Meatball Marinara Wrap"
-    ]
+    ],
+    "weightG": 319
   },
   {
     "chain": "subway",
@@ -1545,7 +1595,8 @@
     "aliases": [
       "Korean Pork",
       "Korean Pork Wrap"
-    ]
+    ],
+    "weightG": 301
   },
   {
     "chain": "subway",
@@ -1553,7 +1604,8 @@
     "aliases": [
       "Korean Kana Wrap",
       "Korean Chicken Wrap"
-    ]
+    ],
+    "weightG": 303
   },
   {
     "chain": "subway",
@@ -1561,7 +1613,8 @@
     "aliases": [
       "Spicy Italian",
       "Spicy Italian Wrap"
-    ]
+    ],
+    "weightG": 266
   },
   {
     "chain": "subway",
@@ -1569,7 +1622,8 @@
     "aliases": [
       "Kasvispihvi",
       "Spicy Vegan Patty Wrap"
-    ]
+    ],
+    "weightG": 340
   },
   {
     "chain": "subway",
@@ -1577,7 +1631,8 @@
     "aliases": [
       "Steak & Cheese",
       "Steak & Cheese Wrap"
-    ]
+    ],
+    "weightG": 294
   },
   {
     "chain": "subway",
@@ -1585,7 +1640,8 @@
     "aliases": [
       "Subway Melt™",
       "Subway Melt Wrap (with Cheese)"
-    ]
+    ],
+    "weightG": 270
   },
   {
     "chain": "subway",
@@ -1593,7 +1649,8 @@
     "aliases": [
       "NoChicken Teriyaki",
       "NoChicken Teriyaki Wrap"
-    ]
+    ],
+    "weightG": 318
   },
   {
     "chain": "subway",
@@ -1601,7 +1658,8 @@
     "aliases": [
       "Tonnikala",
       "Tuna Wrap (with Lite Mayonaise)"
-    ]
+    ],
+    "weightG": 473
   },
   {
     "chain": "subway",
@@ -1609,7 +1667,8 @@
     "aliases": [
       "Kalkkuna",
       "Turkey Breast Wrap"
-    ]
+    ],
+    "weightG": 227
   },
   {
     "chain": "subway",
@@ -1617,7 +1676,8 @@
     "aliases": [
       "Veggie Delite®",
       "Veggie Delite Wrap"
-    ]
+    ],
+    "weightG": 1.7
   },
   {
     "chain": "subway",
@@ -1625,7 +1685,8 @@
     "aliases": [
       "Pepperoni & juusto dipper",
       "Pepperoni & Cheese Dipper"
-    ]
+    ],
+    "weightG": 166
   },
   {
     "chain": "subway",
@@ -1633,7 +1694,8 @@
     "aliases": [
       "Juusto dipper",
       "Cheesy Dipper"
-    ]
+    ],
+    "weightG": 160
   },
   {
     "chain": "subway",
@@ -1641,7 +1703,8 @@
     "aliases": [
       "Kalkkuna & juusto dipper",
       "Turkey & Cheese Dipper"
-    ]
+    ],
+    "weightG": 205
   },
   {
     "chain": "subway",
@@ -1649,7 +1712,8 @@
     "aliases": [
       "Cookie, Chocolate Chunk",
       "Cookie, Chocolate Chunk"
-    ]
+    ],
+    "weightG": 45
   },
   {
     "chain": "subway",
@@ -1657,7 +1721,8 @@
     "aliases": [
       "Cookie, Double Chocolate",
       "Cookie, Double Chocolate"
-    ]
+    ],
+    "weightG": 45
   },
   {
     "chain": "subway",
@@ -1665,7 +1730,8 @@
     "aliases": [
       "Cookie, Rainbow",
       "Cookie, Rainbow"
-    ]
+    ],
+    "weightG": 45
   },
   {
     "chain": "subway",
@@ -1673,7 +1739,8 @@
     "aliases": [
       "Cookie, Raspberry Cheesecake",
       "Cookie, Raspberry Cheesecake"
-    ]
+    ],
+    "weightG": 45
   },
   {
     "chain": "subway",
@@ -1681,7 +1748,8 @@
     "aliases": [
       "Cookie, Salted Caramel Brownie",
       "Cookie, Salted Caramel Brownie"
-    ]
+    ],
+    "weightG": 45
   },
   {
     "chain": "subway",
@@ -1689,7 +1757,8 @@
     "aliases": [
       "Juusto-oregano",
       "Herbs and Cheese Bread"
-    ]
+    ],
+    "weightG": 75
   },
   {
     "chain": "subway",
@@ -1697,7 +1766,8 @@
     "aliases": [
       "Hunajakaura",
       "Honey Oat Bread"
-    ]
+    ],
+    "weightG": 94
   },
   {
     "chain": "subway",
@@ -1705,7 +1775,8 @@
     "aliases": [
       "Kokojyvä siemensekoituksella",
       "Wholegrain with Seeds"
-    ]
+    ],
+    "weightG": 86
   },
   {
     "chain": "subway",
@@ -1713,7 +1784,8 @@
     "aliases": [
       "Kokojyvä",
       "Wholegrain Bread"
-    ]
+    ],
+    "weightG": 76
   },
   {
     "chain": "subway",
@@ -1721,7 +1793,8 @@
     "aliases": [
       "Vaalea",
       "White Bread"
-    ]
+    ],
+    "weightG": 71
   },
   {
     "chain": "subway",
@@ -1729,7 +1802,8 @@
     "aliases": [
       "Vehnätortilla",
       "Wheat Tortilla"
-    ]
+    ],
+    "weightG": 95
   },
   {
     "chain": "subway",
@@ -1737,7 +1811,8 @@
     "aliases": [
       "Gluteeniton leipä",
       "Gluten Free Bread"
-    ]
+    ],
+    "weightG": 110
   },
   {
     "chain": "subway",
@@ -1745,7 +1820,8 @@
     "aliases": [
       "Amerikkalainen juusto",
       "American Processed Cheese, 2 slices"
-    ]
+    ],
+    "weightG": 12
   },
   {
     "chain": "subway",
@@ -1753,7 +1829,8 @@
     "aliases": [
       "Sinihomejuusto",
       "Blue Cheese"
-    ]
+    ],
+    "weightG": 14
   },
   {
     "chain": "subway",
@@ -1761,7 +1838,8 @@
     "aliases": [
       "Pepper Jack -juusto",
       "Pepperjack Cheese, 2 slices"
-    ]
+    ],
+    "weightG": 14
   },
   {
     "chain": "subway",
@@ -1769,7 +1847,8 @@
     "aliases": [
       "Kananrinta",
       "Chicken Strips"
-    ]
+    ],
+    "weightG": 56
   },
   {
     "chain": "subway",
@@ -1777,7 +1856,8 @@
     "aliases": [
       "American Steakhouse naudan jauhelihapihvi, 2 pihviä",
       "Churrasco Beef Patty, 2 patties"
-    ]
+    ],
+    "weightG": 64
   },
   {
     "chain": "subway",
@@ -1785,7 +1865,8 @@
     "aliases": [
       "Nacho Kana",
       "Nacho Chicken"
-    ]
+    ],
+    "weightG": 54
   },
   {
     "chain": "subway",
@@ -1793,7 +1874,8 @@
     "aliases": [
       "Meatball Marinara",
       "Meatball Marinara"
-    ]
+    ],
+    "weightG": 95
   },
   {
     "chain": "subway",
@@ -1801,7 +1883,8 @@
     "aliases": [
       "Korean Kana",
       "Korean Chicken"
-    ]
+    ],
+    "weightG": 56
   },
   {
     "chain": "subway",
@@ -1809,7 +1892,8 @@
     "aliases": [
       "Korean Pork",
       "Korean Pork"
-    ]
+    ],
+    "weightG": 56
   },
   {
     "chain": "subway",
@@ -1817,7 +1901,8 @@
     "aliases": [
       "Kinkku, 2 siivua",
       "Ham, 2 slices"
-    ]
+    ],
+    "weightG": 28
   },
   {
     "chain": "subway",
@@ -1825,7 +1910,8 @@
     "aliases": [
       "Pekoni, 2 siivua",
       "Maple Bacon, 2 slices"
-    ]
+    ],
+    "weightG": 9
   },
   {
     "chain": "subway",
@@ -1833,7 +1919,8 @@
     "aliases": [
       "Pepperoni, 3 siivua",
       "Pepperoni, 3 slices"
-    ]
+    ],
+    "weightG": 18
   },
   {
     "chain": "subway",
@@ -1841,7 +1928,8 @@
     "aliases": [
       "Steak naudan suikaleet",
       "Philly Style Steak"
-    ]
+    ],
+    "weightG": 56
   },
   {
     "chain": "subway",
@@ -1849,7 +1937,8 @@
     "aliases": [
       "Salami, 3 siivua",
       "Salami, 3 slices"
-    ]
+    ],
+    "weightG": 18
   },
   {
     "chain": "subway",
@@ -1857,7 +1946,8 @@
     "aliases": [
       "Kasvispihvi",
       "Spicy Vegan Patty"
-    ]
+    ],
+    "weightG": 85
   },
   {
     "chain": "subway",
@@ -1865,7 +1955,8 @@
     "aliases": [
       "Tonnikala sis. majoneesi",
       "Tuna (with Lite Mayonnaise)"
-    ]
+    ],
+    "weightG": 74
   },
   {
     "chain": "subway",
@@ -1873,7 +1964,8 @@
     "aliases": [
       "Kalkkuna, 2 siivua",
       "Turkey, 2 slices"
-    ]
+    ],
+    "weightG": 38
   },
   {
     "chain": "subway",
@@ -1881,7 +1973,8 @@
     "aliases": [
       "NoChicken",
       "Vegan Soy Strips (NoChicken)"
-    ]
+    ],
+    "weightG": 56
   },
   {
     "chain": "subway",
@@ -1889,7 +1982,8 @@
     "aliases": [
       "Southwest (mieto chilikastike)",
       "Chipotle"
-    ]
+    ],
+    "weightG": 14
   },
   {
     "chain": "subway",
@@ -1897,7 +1991,8 @@
     "aliases": [
       "BBQ",
       "BBQ Sauce"
-    ]
+    ],
+    "weightG": 14
   },
   {
     "chain": "subway",
@@ -1905,7 +2000,8 @@
     "aliases": [
       "Hunajasinappi",
       "Honey & Wholegrain Mustard"
-    ]
+    ],
+    "weightG": 14
   },
   {
     "chain": "subway",
@@ -1913,7 +2009,8 @@
     "aliases": [
       "Marinara-kastike",
       "Marinara Sauce"
-    ]
+    ],
+    "weightG": 35
   },
   {
     "chain": "subway",
@@ -1921,7 +2018,8 @@
     "aliases": [
       "Kevytmajoneesi",
       "Lite Mayonnaise"
-    ]
+    ],
+    "weightG": 14
   },
   {
     "chain": "subway",
@@ -1929,7 +2027,8 @@
     "aliases": [
       "Oliiviöljy",
       "Olive Oil"
-    ]
+    ],
+    "weightG": 3.5
   },
   {
     "chain": "subway",
@@ -1937,7 +2036,8 @@
     "aliases": [
       "Punaviinietikka",
       "Red Wine Vinegar"
-    ]
+    ],
+    "weightG": 3.5
   },
   {
     "chain": "subway",
@@ -1945,7 +2045,8 @@
     "aliases": [
       "Makea sipulikastike",
       "Sweet Onion Sauce"
-    ]
+    ],
+    "weightG": 14
   },
   {
     "chain": "subway",
@@ -1953,7 +2054,8 @@
     "aliases": [
       "Valkosipulikastike (vegaaninen)",
       "Vegan Garlic Aioli"
-    ]
+    ],
+    "weightG": 14
   },
   {
     "chain": "subway",
@@ -1961,7 +2063,8 @@
     "aliases": [
       "Paahdettu sipuli",
       "Crispy Onions"
-    ]
+    ],
+    "weightG": 7
   },
   {
     "chain": "subway",
@@ -1969,7 +2072,8 @@
     "aliases": [
       "Pippuri",
       "Peppercorn"
-    ]
+    ],
+    "weightG": 1
   },
   {
     "chain": "subway",
@@ -1977,7 +2081,8 @@
     "aliases": [
       "Suola",
       "Sea Salt"
-    ]
+    ],
+    "weightG": 1
   },
   {
     "chain": "subway",
@@ -1985,7 +2090,8 @@
     "aliases": [
       "Extra tulinen Southwest",
       "Extra Spicy Southwest"
-    ]
+    ],
+    "weightG": 14
   },
   {
     "chain": "subway",
@@ -1993,7 +2099,8 @@
     "aliases": [
       "Salaatti",
       "Lettuce"
-    ]
+    ],
+    "weightG": 14
   },
   {
     "chain": "subway",
@@ -2001,7 +2108,8 @@
     "aliases": [
       "Oliivi, 3 siivua",
       "Olives, 3 slices"
-    ]
+    ],
+    "weightG": 3
   },
   {
     "chain": "subway",
@@ -2009,7 +2117,8 @@
     "aliases": [
       "Punasipuli",
       "Onions"
-    ]
+    ],
+    "weightG": 7
   },
   {
     "chain": "subway",
@@ -2017,7 +2126,8 @@
     "aliases": [
       "Paprika, 3 siivua",
       "Peppers, 3 pieces"
-    ]
+    ],
+    "weightG": 12
   },
   {
     "chain": "subway",
@@ -2025,7 +2135,8 @@
     "aliases": [
       "Tomaatti, 3 siivua",
       "Tomato, 3 slices"
-    ]
+    ],
+    "weightG": 30
   },
   {
     "chain": "subway",
@@ -2033,7 +2144,8 @@
     "aliases": [
       "Kurkku, 3 siivua",
       "Cucumber, 3 slices"
-    ]
+    ],
+    "weightG": 18
   },
   {
     "chain": "subway",
@@ -2041,7 +2153,8 @@
     "aliases": [
       "Guacamole",
       "Guacamole"
-    ]
+    ],
+    "weightG": 35
   },
   {
     "chain": "subway",
@@ -2049,7 +2162,8 @@
     "aliases": [
       "Jalapeño, 3 siivua",
       "Jalapenos, 3 slices"
-    ]
+    ],
+    "weightG": 7
   },
   {
     "chain": "subway",
@@ -2057,7 +2171,8 @@
     "aliases": [
       "Maissi",
       "Sweetcorn"
-    ]
+    ],
+    "weightG": 7
   },
   {
     "chain": "hes",
@@ -3332,1280 +3447,1463 @@
     "name": "7up Free 0,5 l — 0,5l",
     "aliases": [
       "7up Free 0,5 l"
-    ]
+    ],
+    "weightG": 500
   },
   {
     "chain": "koti",
     "name": "Aito Kebab — Medium",
     "aliases": [
       "Aito Kebab"
-    ]
+    ],
+    "weightG": 402
   },
   {
     "chain": "koti",
     "name": "Aito Kebab — Large",
     "aliases": [
       "Aito Kebab"
-    ]
+    ],
+    "weightG": 804
   },
   {
     "chain": "koti",
     "name": "Americana — Medium",
     "aliases": [
       "Americana"
-    ]
+    ],
+    "weightG": 455
   },
   {
     "chain": "koti",
     "name": "Americana — Large",
     "aliases": [
       "Americana"
-    ]
+    ],
+    "weightG": 910
   },
   {
     "chain": "koti",
     "name": "BBQ Beef — Medium",
     "aliases": [
       "BBQ Beef"
-    ]
+    ],
+    "weightG": 445
   },
   {
     "chain": "koti",
     "name": "BBQ Beef — Large",
     "aliases": [
       "BBQ Beef"
-    ]
+    ],
+    "weightG": 890
   },
   {
     "chain": "koti",
     "name": "BBQ Pollo — Medium",
     "aliases": [
       "BBQ Pollo"
-    ]
+    ],
+    "weightG": 430
   },
   {
     "chain": "koti",
     "name": "BBQ Pollo — Large",
     "aliases": [
       "BBQ Pollo"
-    ]
+    ],
+    "weightG": 860
   },
   {
     "chain": "koti",
     "name": "BBQ Vege — Medium",
     "aliases": [
       "BBQ Vege"
-    ]
+    ],
+    "weightG": 430
   },
   {
     "chain": "koti",
     "name": "BBQ Vege — Large",
     "aliases": [
       "BBQ Vege"
-    ]
+    ],
+    "weightG": 860
   },
   {
     "chain": "koti",
     "name": "Bearnaisedippi — Dippi",
     "aliases": [
       "Bearnaisedippi"
-    ]
+    ],
+    "weightG": 50
   },
   {
     "chain": "koti",
     "name": "Buffalo Pollo Rulla — Rulla",
     "aliases": [
       "Buffalo Pollo Rulla"
-    ]
+    ],
+    "weightG": 409
   },
   {
     "chain": "koti",
     "name": "California Monster — Monster",
     "aliases": [
       "California Monster"
-    ]
+    ],
+    "weightG": 654
   },
   {
     "chain": "koti",
     "name": "Casanova Rulla — Rulla",
     "aliases": [
       "Casanova Rulla"
-    ]
+    ],
+    "weightG": 422
   },
   {
     "chain": "koti",
     "name": "Cheddar Burger — Medium",
     "aliases": [
       "Cheddar Burger"
-    ]
+    ],
+    "weightG": 460
   },
   {
     "chain": "koti",
     "name": "Cheddar Burger — Large",
     "aliases": [
       "Cheddar Burger"
-    ]
+    ],
+    "weightG": 920
   },
   {
     "chain": "koti",
     "name": "Chilidippi — Dippi",
     "aliases": [
       "Chilidippi"
-    ]
+    ],
+    "weightG": 50
   },
   {
     "chain": "koti",
     "name": "Chipotle-dippi — Dippi",
     "aliases": [
       "Chipotle-dippi"
-    ]
+    ],
+    "weightG": 50
   },
   {
     "chain": "koti",
     "name": "Chipotlekana — Medium",
     "aliases": [
       "Chipotlekana"
-    ]
+    ],
+    "weightG": 405
   },
   {
     "chain": "koti",
     "name": "Chipotlekana — Large",
     "aliases": [
       "Chipotlekana"
-    ]
+    ],
+    "weightG": 810
   },
   {
     "chain": "koti",
     "name": "Crispy Kana 3 kpl — Snacksit",
     "aliases": [
       "Crispy Kana 3 kpl"
-    ]
+    ],
+    "weightG": 122
   },
   {
     "chain": "koti",
     "name": "Crispy Kana 6 kpl\r — Snacksit",
     "aliases": [
       "Crispy Kana 6 kpl\r"
-    ]
+    ],
+    "weightG": 194
   },
   {
     "chain": "koti",
     "name": "Diavola — Medium",
     "aliases": [
       "Diavola"
-    ]
+    ],
+    "weightG": 447
   },
   {
     "chain": "koti",
     "name": "Diavola — Large",
     "aliases": [
       "Diavola"
-    ]
+    ],
+    "weightG": 894
   },
   {
     "chain": "koti",
     "name": "Dippifalafel 4 kpl — Snacksit",
     "aliases": [
       "Dippifalafel 4 kpl"
-    ]
+    ],
+    "weightG": 122
   },
   {
     "chain": "koti",
     "name": "Dippitanko 3 kpl — Dippitanko 3kpl",
     "aliases": [
       "Dippitanko 3 kpl"
-    ]
+    ],
+    "weightG": 95
   },
   {
     "chain": "koti",
     "name": "Dippitanko 6 kpl — Dippitanko 6kpl",
     "aliases": [
       "Dippitanko 6 kpl"
-    ]
+    ],
+    "weightG": 139
   },
   {
     "chain": "koti",
     "name": "Eeppinen BBQ Lankku — Lankkupizza",
     "aliases": [
       "Eeppinen BBQ Lankku"
-    ]
+    ],
+    "weightG": 586
   },
   {
     "chain": "koti",
     "name": "Falafel Rulla — Rulla",
     "aliases": [
       "Falafel Rulla"
-    ]
+    ],
+    "weightG": 434
   },
   {
     "chain": "koti",
     "name": "Fetakana — Medium",
     "aliases": [
       "Fetakana"
-    ]
+    ],
+    "weightG": 500
   },
   {
     "chain": "koti",
     "name": "Fetakana — Large",
     "aliases": [
       "Fetakana"
-    ]
+    ],
+    "weightG": 1000
   },
   {
     "chain": "koti",
     "name": "Frutti Di Lago — Medium",
     "aliases": [
       "Frutti Di Lago"
-    ]
+    ],
+    "weightG": 434
   },
   {
     "chain": "koti",
     "name": "Frutti Di Lago — Large",
     "aliases": [
       "Frutti Di Lago"
-    ]
+    ],
+    "weightG": 868
   },
   {
     "chain": "koti",
     "name": "Hotti Crispy Kana 3 kpl — Snacksit",
     "aliases": [
       "Hotti Crispy Kana 3 kpl"
-    ]
+    ],
+    "weightG": 146
   },
   {
     "chain": "koti",
     "name": "Hotti Crispy Kana 6 kpl\r — Snacksit",
     "aliases": [
       "Hotti Crispy Kana 6 kpl\r"
-    ]
+    ],
+    "weightG": 242
   },
   {
     "chain": "koti",
     "name": "Hotti-dippi — Dippi",
     "aliases": [
       "Hotti-dippi"
-    ]
+    ],
+    "weightG": 50
   },
   {
     "chain": "koti",
     "name": "Jaffa 0,33 l — 0,33l",
     "aliases": [
       "Jaffa 0,33 l"
-    ]
+    ],
+    "weightG": 330
   },
   {
     "chain": "koti",
     "name": "Jaffa 0,5 l — 0,5l",
     "aliases": [
       "Jaffa 0,5 l"
-    ]
+    ],
+    "weightG": 500
   },
   {
     "chain": "koti",
     "name": "Jaffa 1,5 l — 1,5l",
     "aliases": [
       "Jaffa 1,5 l"
-    ]
+    ],
+    "weightG": 1500
   },
   {
     "chain": "koti",
     "name": "Jaffa Italia 0,33 l — 0,33l",
     "aliases": [
       "Jaffa Italia 0,33 l"
-    ]
+    ],
+    "weightG": 330
   },
   {
     "chain": "koti",
     "name": "Jaffa Lemonade sokeriton 0,5 l — 0,5l",
     "aliases": [
       "Jaffa Lemonade sokeriton 0,5 l"
-    ]
+    ],
+    "weightG": 500
   },
   {
     "chain": "koti",
     "name": "Jauheliha — Medium",
     "aliases": [
       "Jauheliha"
-    ]
+    ],
+    "weightG": 415
   },
   {
     "chain": "koti",
     "name": "Jauheliha — Large",
     "aliases": [
       "Jauheliha"
-    ]
+    ],
+    "weightG": 830
   },
   {
     "chain": "koti",
     "name": "Kalastaja — Medium",
     "aliases": [
       "Kalastaja"
-    ]
+    ],
+    "weightG": 485
   },
   {
     "chain": "koti",
     "name": "Kalastaja — Large",
     "aliases": [
       "Kalastaja"
-    ]
+    ],
+    "weightG": 970
   },
   {
     "chain": "koti",
     "name": "Kana Kotzone — Kotzone",
     "aliases": [
       "Kana Kotzone"
-    ]
+    ],
+    "weightG": 475
   },
   {
     "chain": "koti",
     "name": "Kana Parmigiano — Medium",
     "aliases": [
       "Kana Parmigiano"
-    ]
+    ],
+    "weightG": 399
   },
   {
     "chain": "koti",
     "name": "Kana Parmigiano — Large",
     "aliases": [
       "Kana Parmigiano"
-    ]
+    ],
+    "weightG": 798
   },
   {
     "chain": "koti",
     "name": "Kana-avokado Kotzone — Kotzone",
     "aliases": [
       "Kana-avokado Kotzone"
-    ]
+    ],
+    "weightG": 510
   },
   {
     "chain": "koti",
     "name": "Kanaton Feta — Medium",
     "aliases": [
       "Kanaton Feta"
-    ]
+    ],
+    "weightG": 500
   },
   {
     "chain": "koti",
     "name": "Kanaton Feta — Large",
     "aliases": [
       "Kanaton Feta"
-    ]
+    ],
+    "weightG": 1000
   },
   {
     "chain": "koti",
     "name": "Kanaton New Jersey Monster — Monster",
     "aliases": [
       "Kanaton New Jersey Monster"
-    ]
+    ],
+    "weightG": 654
   },
   {
     "chain": "koti",
     "name": "Kanaton-avokado Kotzone — Kotzone",
     "aliases": [
       "Kanaton-avokado Kotzone"
-    ]
+    ],
+    "weightG": 510
   },
   {
     "chain": "koti",
     "name": "Kebab Kotzone — Kotzone",
     "aliases": [
       "Kebab Kotzone"
-    ]
+    ],
+    "weightG": 444
   },
   {
     "chain": "koti",
     "name": "Kebab Rulla — Rulla",
     "aliases": [
       "Kebab Rulla"
-    ]
+    ],
+    "weightG": 389
   },
   {
     "chain": "koti",
     "name": "Kentucky Monster — Monster",
     "aliases": [
       "Kentucky Monster"
-    ]
+    ],
+    "weightG": 725
   },
   {
     "chain": "koti",
     "name": "Kreikkalainen Kana — Medium",
     "aliases": [
       "Kreikkalainen Kana"
-    ]
+    ],
+    "weightG": 510
   },
   {
     "chain": "koti",
     "name": "Kreikkalainen Kana — Large",
     "aliases": [
       "Kreikkalainen Kana"
-    ]
+    ],
+    "weightG": 1020
   },
   {
     "chain": "koti",
     "name": "Kreikkalainen Vege — Medium",
     "aliases": [
       "Kreikkalainen Vege"
-    ]
+    ],
+    "weightG": 510
   },
   {
     "chain": "koti",
     "name": "Kreikkalainen Vege — Large",
     "aliases": [
       "Kreikkalainen Vege"
-    ]
+    ],
+    "weightG": 1020
   },
   {
     "chain": "koti",
     "name": "Lempeä Liekki Lankku — Lankkupizza",
     "aliases": [
       "Lempeä Liekki Lankku"
-    ]
+    ],
+    "weightG": 462
   },
   {
     "chain": "koti",
     "name": "Lihamestari — Medium",
     "aliases": [
       "Lihamestari"
-    ]
+    ],
+    "weightG": 561
   },
   {
     "chain": "koti",
     "name": "Lihamestari — Large",
     "aliases": [
       "Lihamestari"
-    ]
+    ],
+    "weightG": 1122
   },
   {
     "chain": "koti",
     "name": "Maatilan Lankku — Lankkupizza",
     "aliases": [
       "Maatilan Lankku"
-    ]
+    ],
+    "weightG": 560
   },
   {
     "chain": "koti",
     "name": "Mansikka-pillimehu 0,2 l — 0,2l",
     "aliases": [
       "Mansikka-pillimehu 0,2 l"
-    ]
+    ],
+    "weightG": 200
   },
   {
     "chain": "koti",
     "name": "Margherita Special — Medium",
     "aliases": [
       "Margherita Special"
-    ]
+    ],
+    "weightG": 409
   },
   {
     "chain": "koti",
     "name": "Margherita Special — Large",
     "aliases": [
       "Margherita Special"
-    ]
+    ],
+    "weightG": 818
   },
   {
     "chain": "koti",
     "name": "Mehevä Crispy Kana 3 kpl — Snacksit",
     "aliases": [
       "Mehevä Crispy Kana 3 kpl"
-    ]
+    ],
+    "weightG": 158
   },
   {
     "chain": "koti",
     "name": "Mehevä Crispy Kana 6 kpl — Snacksit",
     "aliases": [
       "Mehevä Crispy Kana 6 kpl"
-    ]
+    ],
+    "weightG": 266
   },
   {
     "chain": "koti",
     "name": "Mexicana — Medium",
     "aliases": [
       "Mexicana"
-    ]
+    ],
+    "weightG": 440
   },
   {
     "chain": "koti",
     "name": "Mexicana — Large",
     "aliases": [
       "Mexicana"
-    ]
+    ],
+    "weightG": 880
   },
   {
     "chain": "koti",
     "name": "Muusa — Medium",
     "aliases": [
       "Muusa"
-    ]
+    ],
+    "weightG": 444
   },
   {
     "chain": "koti",
     "name": "Muusa — Large",
     "aliases": [
       "Muusa"
-    ]
+    ],
+    "weightG": 888
   },
   {
     "chain": "koti",
     "name": "Muutilan Lankku — Lankkupizza",
     "aliases": [
       "Muutilan Lankku"
-    ]
+    ],
+    "weightG": 560
   },
   {
     "chain": "koti",
     "name": "New Jersey Monster — Monster",
     "aliases": [
       "New Jersey Monster"
-    ]
+    ],
+    "weightG": 654
   },
   {
     "chain": "koti",
     "name": "New York Monster — Monster",
     "aliases": [
       "New York Monster"
-    ]
+    ],
+    "weightG": 691
   },
   {
     "chain": "koti",
     "name": "Nocco Berruba 0,33 l — 0,33l",
     "aliases": [
       "Nocco Berruba 0,33 l"
-    ]
+    ],
+    "weightG": 330
   },
   {
     "chain": "koti",
     "name": "Nocco Focus Cola 0,33 l — 0,33l",
     "aliases": [
       "Nocco Focus Cola 0,33 l"
-    ]
+    ],
+    "weightG": 330
   },
   {
     "chain": "koti",
     "name": "Novelle Fresh Persikka passion 0,5 l — 0,5l",
     "aliases": [
       "Novelle Fresh Persikka passion 0,5 l"
-    ]
+    ],
+    "weightG": 500
   },
   {
     "chain": "koti",
     "name": "Novelle Fresh Vadelma-Sitruuna 0,33 l — 0,33l",
     "aliases": [
       "Novelle Fresh Vadelma-Sitruuna 0,33 l"
-    ]
+    ],
+    "weightG": 330
   },
   {
     "chain": "koti",
     "name": "Novelle Lähdevesi 0,5 l — 0,5l",
     "aliases": [
       "Novelle Lähdevesi 0,5 l"
-    ]
+    ],
+    "weightG": 500
   },
   {
     "chain": "koti",
     "name": "Novelle Plus Sinkki +E 0,5 l — 0,5l",
     "aliases": [
       "Novelle Plus Sinkki +E 0,5 l"
-    ]
+    ],
+    "weightG": 500
   },
   {
     "chain": "koti",
     "name": "Omavalintainen Kotzone — Kotzone",
     "aliases": [
       "Omavalintainen Kotzone"
-    ]
+    ],
+    "weightG": 385
   },
   {
     "chain": "koti",
     "name": "Omavalintainen Minimonster — Minimonster",
     "aliases": [
       "Omavalintainen Minimonster"
-    ]
+    ],
+    "weightG": 265
   },
   {
     "chain": "koti",
     "name": "Omavalintainen Monster — Monster",
     "aliases": [
       "Omavalintainen Monster"
-    ]
+    ],
+    "weightG": 520
   },
   {
     "chain": "koti",
     "name": "Omavalintainen Salaatti — Salaatti",
     "aliases": [
       "Omavalintainen Salaatti"
-    ]
+    ],
+    "weightG": 118
   },
   {
     "chain": "koti",
     "name": "Opera Special — Medium",
     "aliases": [
       "Opera Special"
-    ]
+    ],
+    "weightG": 465
   },
   {
     "chain": "koti",
     "name": "Opera Special — Large",
     "aliases": [
       "Opera Special"
-    ]
+    ],
+    "weightG": 930
   },
   {
     "chain": "koti",
     "name": "Päärynä-pillimehu 0,2 l — 0,2l",
     "aliases": [
       "Päärynä-pillimehu 0,2 l"
-    ]
+    ],
+    "weightG": 200
   },
   {
     "chain": "koti",
     "name": "Parmesaanidippi — Dippi",
     "aliases": [
       "Parmesaanidippi"
-    ]
+    ],
+    "weightG": 50
   },
   {
     "chain": "koti",
     "name": "Pepperoni Americana — Medium",
     "aliases": [
       "Pepperoni Americana"
-    ]
+    ],
+    "weightG": 441
   },
   {
     "chain": "koti",
     "name": "Pepperoni Americana — Large",
     "aliases": [
       "Pepperoni Americana"
-    ]
+    ],
+    "weightG": 882
   },
   {
     "chain": "koti",
     "name": "Pepperoni-Aura Kotzone — Kotzone",
     "aliases": [
       "Pepperoni-Aura Kotzone"
-    ]
+    ],
+    "weightG": 471
   },
   {
     "chain": "koti",
     "name": "Pepsi 0,33 l — 0,33l",
     "aliases": [
       "Pepsi 0,33 l"
-    ]
+    ],
+    "weightG": 330
   },
   {
     "chain": "koti",
     "name": "Pepsi 0,5 l — 0,5l",
     "aliases": [
       "Pepsi 0,5 l"
-    ]
+    ],
+    "weightG": 500
   },
   {
     "chain": "koti",
     "name": "Pepsi 1,5 l — 1,5l",
     "aliases": [
       "Pepsi 1,5 l"
-    ]
+    ],
+    "weightG": 1500
   },
   {
     "chain": "koti",
     "name": "Pepsi Max 0,33 l — 0,33l",
     "aliases": [
       "Pepsi Max 0,33 l"
-    ]
+    ],
+    "weightG": 330
   },
   {
     "chain": "koti",
     "name": "Pepsi Max 0,5 l — 0,5l",
     "aliases": [
       "Pepsi Max 0,5 l"
-    ]
+    ],
+    "weightG": 500
   },
   {
     "chain": "koti",
     "name": "Pepsi Max 1,5 l — 1,5l",
     "aliases": [
       "Pepsi Max 1,5 l"
-    ]
+    ],
+    "weightG": 1500
   },
   {
     "chain": "koti",
     "name": "Pepsi Zero Sugar Strawberries ’n’ Cream 0,33 l — 0,33l",
     "aliases": [
       "Pepsi Zero Sugar Strawberries ’n’ Cream 0,33 l"
-    ]
+    ],
+    "weightG": 330
   },
   {
     "chain": "koti",
     "name": "Perfetta — Medium",
     "aliases": [
       "Perfetta"
-    ]
+    ],
+    "weightG": 345
   },
   {
     "chain": "koti",
     "name": "Perfetta — Large",
     "aliases": [
       "Perfetta"
-    ]
+    ],
+    "weightG": 690
   },
   {
     "chain": "koti",
     "name": "Pollo Americana — Medium",
     "aliases": [
       "Pollo Americana"
-    ]
+    ],
+    "weightG": 455
   },
   {
     "chain": "koti",
     "name": "Pollo Americana — Large",
     "aliases": [
       "Pollo Americana"
-    ]
+    ],
+    "weightG": 910
   },
   {
     "chain": "koti",
     "name": "Pollo Rulla — Rulla",
     "aliases": [
       "Pollo Rulla"
-    ]
+    ],
+    "weightG": 452
   },
   {
     "chain": "koti",
     "name": "Poro — Medium",
     "aliases": [
       "Poro"
-    ]
+    ],
+    "weightG": 442
   },
   {
     "chain": "koti",
     "name": "Poro — Large",
     "aliases": [
       "Poro"
-    ]
+    ],
+    "weightG": 884
   },
   {
     "chain": "koti",
     "name": "Quattro Stagioni — Medium",
     "aliases": [
       "Quattro Stagioni"
-    ]
+    ],
+    "weightG": 505
   },
   {
     "chain": "koti",
     "name": "Quattro Stagioni — Large",
     "aliases": [
       "Quattro Stagioni"
-    ]
+    ],
+    "weightG": 1010
   },
   {
     "chain": "koti",
     "name": "Ranch-dippi — Dippi",
     "aliases": [
       "Ranch-dippi"
-    ]
+    ],
+    "weightG": 50
   },
   {
     "chain": "koti",
     "name": "Saimaan Rulla — Rulla",
     "aliases": [
       "Saimaan Rulla"
-    ]
+    ],
+    "weightG": 359
   },
   {
     "chain": "koti",
     "name": "Sienimestari — Medium",
     "aliases": [
       "Sienimestari"
-    ]
+    ],
+    "weightG": 399
   },
   {
     "chain": "koti",
     "name": "Sienimestari — Large",
     "aliases": [
       "Sienimestari"
-    ]
+    ],
+    "weightG": 798
   },
   {
     "chain": "koti",
     "name": "Sour cream -dippi — Dippi",
     "aliases": [
       "Sour cream -dippi"
-    ]
+    ],
+    "weightG": 50
   },
   {
     "chain": "koti",
     "name": "Texas Monster — Monster",
     "aliases": [
       "Texas Monster"
-    ]
+    ],
+    "weightG": 706
   },
   {
     "chain": "koti",
     "name": "Timjami-valkosipulidippi — Dippi",
     "aliases": [
       "Timjami-valkosipulidippi"
-    ]
+    ],
+    "weightG": 50
   },
   {
     "chain": "koti",
     "name": "Tropicana — Medium",
     "aliases": [
       "Tropicana"
-    ]
+    ],
+    "weightG": 430
   },
   {
     "chain": "koti",
     "name": "Tropicana — Large",
     "aliases": [
       "Tropicana"
-    ]
+    ],
+    "weightG": 860
   },
   {
     "chain": "koti",
     "name": "Tulinen kana Kotzone — Kotzone",
     "aliases": [
       "Tulinen kana Kotzone"
-    ]
+    ],
+    "weightG": 500
   },
   {
     "chain": "koti",
     "name": "Tulinen Kanaton Kotzone — Kotzone",
     "aliases": [
       "Tulinen Kanaton Kotzone"
-    ]
+    ],
+    "weightG": 500
   },
   {
     "chain": "koti",
     "name": "Tulinen N'Dujakana — Medium",
     "aliases": [
       "Tulinen N'Dujakana"
-    ]
+    ],
+    "weightG": 402
   },
   {
     "chain": "koti",
     "name": "Tulinen N'Dujakana — Large",
     "aliases": [
       "Tulinen N'Dujakana"
-    ]
+    ],
+    "weightG": 804
   },
   {
     "chain": "koti",
     "name": "Tuplapepperoni — Medium",
     "aliases": [
       "Tuplapepperoni"
-    ]
+    ],
+    "weightG": 407
   },
   {
     "chain": "koti",
     "name": "Tuplapepperoni — Large",
     "aliases": [
       "Tuplapepperoni"
-    ]
+    ],
+    "weightG": 814
   },
   {
     "chain": "koti",
     "name": "Valkosipulidippi — Dippi",
     "aliases": [
       "Valkosipulidippi"
-    ]
+    ],
+    "weightG": 50
   },
   {
     "chain": "koti",
     "name": "Vege Americana — Medium",
     "aliases": [
       "Vege Americana"
-    ]
+    ],
+    "weightG": 455
   },
   {
     "chain": "koti",
     "name": "Vege Americana — Large",
     "aliases": [
       "Vege Americana"
-    ]
+    ],
+    "weightG": 910
   },
   {
     "chain": "koti",
     "name": "Vege Parmigiano — Medium",
     "aliases": [
       "Vege Parmigiano"
-    ]
+    ],
+    "weightG": 399
   },
   {
     "chain": "koti",
     "name": "Vege Parmigiano — Large",
     "aliases": [
       "Vege Parmigiano"
-    ]
+    ],
+    "weightG": 798
   },
   {
     "chain": "koti",
     "name": "Vegezone — Kotzone",
     "aliases": [
       "Vegezone"
-    ]
+    ],
+    "weightG": 475
   },
   {
     "chain": "koti",
     "name": "Vichy Original 0,33 l — 0,33l",
     "aliases": [
       "Vichy Original 0,33 l"
-    ]
+    ],
+    "weightG": 330
   },
   {
     "chain": "koti",
     "name": "Zorbas — Medium",
     "aliases": [
       "Zorbas"
-    ]
+    ],
+    "weightG": 465
   },
   {
     "chain": "koti",
     "name": "Zorbas — Large",
     "aliases": [
       "Zorbas"
-    ]
+    ],
+    "weightG": 930
   },
   {
     "chain": "taco",
     "name": "Grilled Cheese Triple Layer Crunchwrap — 347g serving",
     "aliases": [
       "Grilled Cheese Triple Layer Crunchwrap"
-    ]
+    ],
+    "weightG": 347
   },
   {
     "chain": "taco",
     "name": "XL Burrito — 373g serving",
     "aliases": [
       "XL Burrito"
-    ]
+    ],
+    "weightG": 373
   },
   {
     "chain": "taco",
     "name": "Fiesta BBQ Burrito — 205g serving",
     "aliases": [
       "Fiesta BBQ Burrito"
-    ]
+    ],
+    "weightG": 205
   },
   {
     "chain": "taco",
     "name": "Beefy Cheesy Burrito — 282g serving",
     "aliases": [
       "Beefy Cheesy Burrito"
-    ]
+    ],
+    "weightG": 282
   },
   {
     "chain": "taco",
     "name": "Grilled Stuft Burrito — 293g serving",
     "aliases": [
       "Grilled Stuft Burrito"
-    ]
+    ],
+    "weightG": 293
   },
   {
     "chain": "taco",
     "name": "Crispy Chicken Burrito — 251g serving",
     "aliases": [
       "Crispy Chicken Burrito"
-    ]
+    ],
+    "weightG": 251
   },
   {
     "chain": "taco",
     "name": "Vegan Burrito — 247g serving",
     "aliases": [
       "Vegan Burrito"
-    ]
+    ],
+    "weightG": 247
   },
   {
     "chain": "taco",
     "name": "Double Crunchwrap Supreme — 340g serving",
     "aliases": [
       "Double Crunchwrap Supreme"
-    ]
+    ],
+    "weightG": 340
   },
   {
     "chain": "taco",
     "name": "Crunchwrap Supreme — 243g serving",
     "aliases": [
       "Crunchwrap Supreme"
-    ]
+    ],
+    "weightG": 243
   },
   {
     "chain": "taco",
     "name": "Naked Burrito Bowl — 301g serving",
     "aliases": [
       "Naked Burrito Bowl"
-    ]
+    ],
+    "weightG": 301
   },
   {
     "chain": "taco",
     "name": "Quesadilla — 184g serving",
     "aliases": [
       "Quesadilla"
-    ]
+    ],
+    "weightG": 184
   },
   {
     "chain": "taco",
     "name": "Cheese Quesadilla — 142g serving",
     "aliases": [
       "Cheese Quesadilla"
-    ]
+    ],
+    "weightG": 142
   },
   {
     "chain": "taco",
     "name": "Naked Chicken Taco — 172g serving",
     "aliases": [
       "Naked Chicken Taco"
-    ]
+    ],
+    "weightG": 172
   },
   {
     "chain": "taco",
     "name": "Cheesy Gordita Crunch — 179g serving",
     "aliases": [
       "Cheesy Gordita Crunch"
-    ]
+    ],
+    "weightG": 179
   },
   {
     "chain": "taco",
     "name": "Chalupa Supreme — 144g serving",
     "aliases": [
       "Chalupa Supreme"
-    ]
+    ],
+    "weightG": 144
   },
   {
     "chain": "taco",
     "name": "Beefy Nacho Griller — 149g serving",
     "aliases": [
       "Beefy Nacho Griller"
-    ]
+    ],
+    "weightG": 149
   },
   {
     "chain": "taco",
     "name": "Spicy Chicken Griller — 135g serving",
     "aliases": [
       "Spicy Chicken Griller"
-    ]
+    ],
+    "weightG": 135
   },
   {
     "chain": "taco",
     "name": "Vegan Griller — 159g serving",
     "aliases": [
       "Vegan Griller"
-    ]
+    ],
+    "weightG": 159
   },
   {
     "chain": "taco",
     "name": "Mexi Melt — 116g serving",
     "aliases": [
       "Mexi Melt"
-    ]
+    ],
+    "weightG": 116
   },
   {
     "chain": "taco",
     "name": "Taco Supreme – Crunchy Taco — 108g serving",
     "aliases": [
       "Taco Supreme – Crunchy Taco"
-    ]
+    ],
+    "weightG": 108
   },
   {
     "chain": "taco",
     "name": "Taco Supreme – Soft Tortilla — 116g serving",
     "aliases": [
       "Taco Supreme – Soft Tortilla"
-    ]
+    ],
+    "weightG": 116
   },
   {
     "chain": "taco",
     "name": "Crispy Chicken Taco — 111g serving",
     "aliases": [
       "Crispy Chicken Taco"
-    ]
+    ],
+    "weightG": 111
   },
   {
     "chain": "taco",
     "name": "Taco – Crunchy Taco — 80g serving",
     "aliases": [
       "Taco – Crunchy Taco"
-    ]
+    ],
+    "weightG": 80
   },
   {
     "chain": "taco",
     "name": "Taco – Soft Tortilla — 88g serving",
     "aliases": [
       "Taco – Soft Tortilla"
-    ]
+    ],
+    "weightG": 88
   },
   {
     "chain": "taco",
     "name": "Mini Quesadilla — 67g serving",
     "aliases": [
       "Mini Quesadilla"
-    ]
+    ],
+    "weightG": 67
   },
   {
     "chain": "taco",
     "name": "Chicken Nachos 3 kpl — 61g serving",
     "aliases": [
       "Chicken Nachos 3 kpl"
-    ]
+    ],
+    "weightG": 61
   },
   {
     "chain": "taco",
     "name": "Freeze Lemon — 300g serving",
     "aliases": [
       "Freeze Lemon"
-    ]
+    ],
+    "weightG": 300
   },
   {
     "chain": "taco",
     "name": "Caramel Apple Empanada — 87g serving",
     "aliases": [
       "Caramel Apple Empanada"
-    ]
+    ],
+    "weightG": 87
   },
   {
     "chain": "taco",
     "name": "Churros 2 kpl + suklaakastike — 60g serving",
     "aliases": [
       "Churros 2 kpl + suklaakastike"
-    ]
+    ],
+    "weightG": 60
   },
   {
     "chain": "taco",
     "name": "Nachos Party Box — 495g serving",
     "aliases": [
       "Nachos Party Box"
-    ]
+    ],
+    "weightG": 495
   },
   {
     "chain": "taco",
     "name": "Fully Loaded Fries — 416g serving",
     "aliases": [
       "Fully Loaded Fries"
-    ]
+    ],
+    "weightG": 416
   },
   {
     "chain": "taco",
     "name": "Nachos Supreme — 281g serving",
     "aliases": [
       "Nachos Supreme"
-    ]
+    ],
+    "weightG": 281
   },
   {
     "chain": "taco",
     "name": "Chicken Nachos 18 kpl — 363g serving",
     "aliases": [
       "Chicken Nachos 18 kpl"
-    ]
+    ],
+    "weightG": 363
   },
   {
     "chain": "taco",
     "name": "Chicken Nachos 6 kpl — 121g serving",
     "aliases": [
       "Chicken Nachos 6 kpl"
-    ]
+    ],
+    "weightG": 121
   },
   {
     "chain": "taco",
     "name": "Crispy Chicken 3 kpl — 154g serving",
     "aliases": [
       "Crispy Chicken 3 kpl"
-    ]
+    ],
+    "weightG": 154
   },
   {
     "chain": "taco",
     "name": "Churros 6 kpl + 2 suklaakastiketta — 164g serving",
     "aliases": [
       "Churros 6 kpl + 2 suklaakastiketta"
-    ]
+    ],
+    "weightG": 164
   },
   {
     "chain": "taco",
     "name": "Maustetut Ranskalaiset — 110g serving",
     "aliases": [
       "Maustetut Ranskalaiset"
-    ]
+    ],
+    "weightG": 110
   },
   {
     "chain": "taco",
     "name": "Maustetut Nachot — 55g serving",
     "aliases": [
       "Maustetut Nachot"
-    ]
+    ],
+    "weightG": 55
   },
   {
     "chain": "taco",
     "name": "Lisukesalaatti — 98g serving",
     "aliases": [
       "Lisukesalaatti"
-    ]
+    ],
+    "weightG": 98
   },
   {
     "chain": "taco",
     "name": "Cheesy Topped Fries — 187g serving",
     "aliases": [
       "Cheesy Topped Fries"
-    ]
+    ],
+    "weightG": 187
   },
   {
     "chain": "taco",
     "name": "Cheesy Topped Nachos — 132g serving",
     "aliases": [
       "Cheesy Topped Nachos"
-    ]
+    ],
+    "weightG": 132
   },
   {
     "chain": "taco",
     "name": "California Ranch — 42g serving",
     "aliases": [
       "California Ranch"
-    ]
+    ],
+    "weightG": 42
   },
   {
     "chain": "taco",
     "name": "Creamy Jalapeno — 42g serving",
     "aliases": [
       "Creamy Jalapeno"
-    ]
+    ],
+    "weightG": 42
   },
   {
     "chain": "taco",
     "name": "Nachojuustokastike — 42g serving",
     "aliases": [
       "Nachojuustokastike"
-    ]
+    ],
+    "weightG": 42
   },
   {
     "chain": "taco",
     "name": "Guacamole — 42g serving",
     "aliases": [
       "Guacamole"
-    ]
+    ],
+    "weightG": 42
   },
   {
     "chain": "taco",
     "name": "Sour Cream — 42g serving",
     "aliases": [
       "Sour Cream"
-    ]
+    ],
+    "weightG": 42
   },
   {
     "chain": "taco",
     "name": "Pico De Gallo — 42g serving",
     "aliases": [
       "Pico De Gallo"
-    ]
+    ],
+    "weightG": 42
   },
   {
     "chain": "taco",
     "name": "Kastikepussi Mild — 7g serving",
     "aliases": [
       "Kastikepussi Mild"
-    ]
+    ],
+    "weightG": 7
   },
   {
     "chain": "taco",
     "name": "Kastikepussi Fire — 7g serving",
     "aliases": [
       "Kastikepussi Fire"
-    ]
+    ],
+    "weightG": 7
   }
 ]

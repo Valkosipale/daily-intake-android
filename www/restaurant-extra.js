@@ -25,7 +25,12 @@
   function nameMatches(text,index){
     const q=stripChain(text).replace(/^\d+(?: \d+)?\s*(?:x\s*)?/,'').replace(/\s+(?:nutrition|calories|ravintoarvot|kalorit)$/,'').trim();
     if(q.length<4||/^(?:burger|hampurilainen|cheeseburger|juustohampurilainen|tuplajuustohampurilainen|pizza|fries|ranskalaiset|nuggets|kana|salaatti|tortilla|sandwich|classic|original|bacon|vegan|veggie|chicken|aioli)$/.test(q))return [];
-    return index.filter(row=>[row.name,...(row.aliases||[])].some(n=>norm(n).replace(/ /g,'')===q.replace(/ /g,'')));
+    const compact=q.replace(/ /g,''),names=row=>[row.name,...(row.aliases||[])];
+    const exact=index.filter(row=>names(row).some(n=>norm(n).replace(/ /g,'')===compact));
+    const words=q.split(' ');
+    const prefix=index.filter(row=>names(row).some(n=>{const title=norm(n),tokens=title.split(' ');return title.replace(/ /g,'').startsWith(compact)||(tokens[0]?.startsWith(words[0])&&words.every(w=>tokens.some(t=>t.startsWith(w))));})).map(row=>({...row,matchType:'prefix'}));
+    if(exact.length){const chains=new Set(exact.map(row=>row.chain));return [...exact.map(row=>({...row,matchType:'exact'})),...prefix.filter(row=>!chains.has(row.chain))];}
+    return prefix;
   }
   function canonicalName(text,row){const q=stripChain(text).replace(/^\d+(?: \d+)?\s*(?:x\s*)?/,'').replace(/ /g,'');return [row.name,...(row.aliases||[])].find(n=>norm(n).replace(/ /g,'')===q)||stripChain(text);}
   const api={info,chainFor,stripChain,nameMatches,canonicalName,anchors,hesProduct,kfcProduct,rollsProduct,friendsMenu,kotiMenu,tacoMenu,catalog,product};root.RestaurantExtra=api;if(typeof module==='object')module.exports=api;

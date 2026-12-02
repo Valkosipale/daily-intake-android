@@ -1790,6 +1790,7 @@ body{
 
 <script src="tdee.js"></script>
 <script src="tdee-local.js"></script>
+<script src="search-order.js"></script>
 <script src="packaged-food.js"></script>
 <script src="restaurant-extra.js"></script>
 <script src="restaurant-catalog.js"></script>
@@ -4690,9 +4691,9 @@ function renderRestaurantChoices(){
   const list=document.getElementById('restaurantMatchList');list.replaceChildren();
   const query=document.getElementById('restaurantMatchSearch').value.toLowerCase();
   const matches=item=>[item.name,...(item.aliases||[]),item.details||''].join(' ').toLowerCase().includes(query);
-  const rows=(restaurantChoice?.items||[]).filter(item=>matches(item)||(item.alternatives||[]).some(matches));
+  const rows=SearchOrder.sort((restaurantChoice?.items||[]).filter(item=>matches(item)||(item.alternatives||[]).some(matches)));
   const limit=restaurantChoice?.limit||8;
-  const addButton=(item,parent)=>{const button=document.createElement('button');button.type='button';button.className='backup-btn';button.style.cssText='display:block;width:100%;margin-bottom:8px;white-space:normal;text-align:left;';button.textContent=item.name;button.addEventListener('click',()=>closeRestaurantChoice(item));parent.appendChild(button);};
+  const addButton=(item,parent)=>{const button=document.createElement('button');button.type='button';button.className='backup-btn';button.style.cssText='display:block;width:100%;margin-bottom:8px;white-space:normal;text-align:left;';const size=SearchOrder.size(item);button.textContent=item.name+(size&&!/\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l)\b/i.test(item.name)?' · '+formatScanValue(size.amount)+size.unit:'');button.addEventListener('click',()=>closeRestaurantChoice(item));parent.appendChild(button);};
   for(const item of rows.slice(0,limit)){
     addButton(item,list);
     if(item.details||item.alternatives?.length){
@@ -4766,14 +4767,16 @@ async function addTextToMulti(description){
       if(!restaurantNameIndex){const r=await fetch('restaurant-names.json');if(!r.ok)throw Error('Restaurant name index is unavailable.');restaurantNameIndex=await r.json();}
       if(!active())return false;
       const matches=RestaurantExtra.nameMatches(description,restaurantNameIndex),chains=[...new Set(matches.map(m=>m.chain))];
-      let chain=chains.length===1?chains[0]:null;
-      if(chains.length>1){
-        const selected=await chooseRestaurantMatch(chains.map(c=>({name:(RestaurantExtra.info[c]?.name||{mcd:'McDonalds',bk:'Burger King',subway:'Subway'}[c])+' — '+description,chain:c})),'restaurant','This name appears at more than one restaurant. Choose the correct chain.',active);
+      let chain=chains.length===1?chains[0]:null,selectedName=null;
+      if(matches.length&&(chains.length>1||matches[0].matchType==='prefix')){
+        const label=c=>RestaurantExtra.info[c]?.name||{mcd:'McDonalds',bk:'Burger King',subway:'Subway'}[c];
+        const selected=await chooseRestaurantMatch(matches.map(m=>({...m,name:m.name+' ('+label(m.chain)+')',lookupName:m.name})),'restaurant','Choose the restaurant product you mean. Shortened names can match several items.',active,'Search packaged foods',{title:'Matching restaurant products'});
         if(!active()||!selected)return false;
-        if(!selected.estimate)chain=selected.chain;
-        else {if(!requireAIKey())return false;const result=await estimateTextFood(description);if(!active())return false;addItem({...result,query:description});return true;}
+        if(!selected.estimate){chain=selected.chain;selectedName=selected.lookupName;}
+        else chain=null;
       }
-      if(chain){official=chain;const label=RestaurantExtra.info[chain]?.name||{mcd:'McDonalds',bk:'Burger King',subway:'Subway'}[chain];const count=description.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x\s*)?/);lookupDescription=(count?count[1]+' ':'')+label+' '+RestaurantExtra.canonicalName(description,matches.find(m=>m.chain===chain));}
+      if(chain){official=chain;const label=RestaurantExtra.info[chain]?.name||{mcd:'McDonalds',bk:'Burger King',subway:'Subway'}[chain];const count=description.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x\s*)?/);lookupDescription=(count?count[1]+' ':'')+label+' '+(selectedName||RestaurantExtra.canonicalName(description,matches.find(m=>m.chain===chain)));}
+
     }
     const packaged=!official&&PackagedFood.query(description);
     if(!official&&!packaged&&!requireAIKey())return false;
