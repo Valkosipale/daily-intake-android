@@ -52,3 +52,5 @@ test('recognition metadata enables packaged lookup but never redirects a prepare
  assert.equal(setup().parsePhotoItems(JSON.stringify({items:[{...recognized,lookup_evidence:''}]}),1)[0].lookup,null);
  assert.throws(()=>setup().parsePhotoItems(JSON.stringify({items:[{...recognized,lookup_kind:'unknown'}]}),1));
 });
+test('nutrition-label evidence ignores package grams without disabling visible food estimates',()=>{const c=setup();const label={...food('Cake nutrition',[1],275),portion_evidence:'label_only',estimated_portion_grams:650,is_prepared_meal:true};const result=c.parsePhotoItems(JSON.stringify({items:[label]}),1)[0];assert.equal(result.labelOnly,true);assert.equal(result.estimate.typicalWeightG,0);const slice=c.parsePhotoItems(JSON.stringify({items:[{...label,portion_evidence:'visible_food',estimated_portion_grams:95}]}),1)[0];assert.equal(slice.labelOnly,false);assert.equal(slice.estimate.typicalWeightG,95);});
+test('unrecognized portion evidence is rejected',()=>{assert.throws(()=>setup().parsePhotoItems(JSON.stringify({items:[{...food('Cake',[1],275),portion_evidence:'assume_whole_pack'}]}),1),/evidence/);});

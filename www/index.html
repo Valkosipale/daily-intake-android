@@ -4504,21 +4504,23 @@ function parsePhotoItems(text,photoCount){
     const indices=item.photo_indices;
     if(!Array.isArray(indices)||!indices.length||indices.some(index=>!Number.isInteger(index)||index<1||index>photoCount)) throw new Error('AI could not match a food to its photos. Please try again.');
     estimate.typicalWeightG=0;
-    const grams=item.estimated_portion_grams;
+    const labelOnly=item.portion_evidence==='label_only';
+    if(item.portion_evidence!==undefined&&!['label_only','visible_food','unknown'].includes(item.portion_evidence))throw Error('AI returned an invalid portion evidence type.');
+    const grams=labelOnly?0:item.estimated_portion_grams;
     if(grams!==undefined&&(typeof grams!=='number'||!Number.isFinite(grams)||grams<0))throw new Error('AI did not estimate a valid portion. Please try again.');
-    if(item.is_prepared_meal===true&&!(grams>0))throw new Error('AI did not estimate a valid meal portion. Please try again.');
+    if(!labelOnly&&item.is_prepared_meal===true&&!(grams>0))throw new Error('AI did not estimate a valid meal portion. Please try again.');
     if(grams>0){
       estimate.typicalWeightG=grams;
       estimate.weightLabel='AI-estimated '+(item.is_prepared_meal?'whole portion':'visible item portion')+' (check before saving)';
       estimate.productContext={source:'Photo estimate, not a measured weight',estimatedPortionGrams:grams,weightIsEstimate:true};
     }
-    if(item.is_liquid===true){if(!(item.estimated_volume_ml>0)||!Number.isFinite(item.estimated_volume_ml))throw Error('AI did not provide a valid drink volume.');estimate.liquid=true;estimate.servingVolumeMl=item.estimated_volume_ml;estimate.productContext={...estimate.productContext,volumeIsEstimate:true};}
+    if(item.is_liquid===true){if(!Number.isFinite(item.estimated_volume_ml)||item.estimated_volume_ml<0||(!labelOnly&&!(item.estimated_volume_ml>0)))throw Error('AI did not provide a valid drink volume.');estimate.liquid=true;estimate.servingVolumeMl=item.estimated_volume_ml;estimate.productContext={...estimate.productContext,volumeIsEstimate:true};}
     const count=item.item_count===undefined?1:item.item_count;
     if(!Number.isInteger(count)||count<1)throw new Error('AI returned an invalid visible item count.');
     const kind=item.lookup_kind??'none',name=item.lookup_name??'',evidence=item.lookup_evidence??'';
     if(!['none','packaged','restaurant'].includes(kind)||typeof name!=='string'||typeof evidence!=='string')throw new Error('AI returned invalid product recognition.');
     const lookup=item.is_prepared_meal!==true&&kind!=='none'&&name.trim()&&evidence.trim()?{kind,name:name.trim(),evidence:evidence.trim()}:null;
-    return {estimate,itemCount:count,lookup,photoIndices:[...new Set(indices)]};
+    return {estimate,labelOnly,itemCount:count,lookup,photoIndices:[...new Set(indices)]};
   });
 }
 async function requestPhotoEstimates(photos){
@@ -4527,14 +4529,16 @@ async function requestPhotoEstimates(photos){
   itemSchema.properties.is_prepared_meal={type:'BOOLEAN'};
   itemSchema.properties.estimated_portion_grams={type:'NUMBER'};
   itemSchema.properties.item_count={type:'INTEGER'};
+  itemSchema.properties.portion_evidence={type:'STRING',enum:['label_only','visible_food','unknown']};
   itemSchema.properties.is_liquid={type:'BOOLEAN'};
   itemSchema.properties.estimated_volume_ml={type:'NUMBER'};
   itemSchema.properties.lookup_kind={type:'STRING',enum:['none','packaged','restaurant']};
   itemSchema.properties.lookup_name={type:'STRING'};
   itemSchema.properties.lookup_evidence={type:'STRING'};
-  itemSchema.required.push('is_liquid','estimated_volume_ml','photo_indices','is_prepared_meal','estimated_portion_grams','item_count','lookup_kind','lookup_name','lookup_evidence');
+  itemSchema.required.push('portion_evidence','is_liquid','estimated_volume_ml','photo_indices','is_prepared_meal','estimated_portion_grams','item_count','lookup_kind','lookup_name','lookup_evidence');
   const schema={type:'OBJECT',properties:{items:{type:'ARRAY',items:itemSchema}},required:['items']};
   const prompt='Analyze these '+photos.length+' photos. Return strict JSON with an items array. '+
+    'Classify portion_evidence for EACH food: label_only when the evidence is a nutrition panel or package and no actual food portion to eat is shown; visible_food when the actual edible portion (such as a cake slice, an unwrapped food or a plated meal) is visible; unknown otherwise. A whole cake package net weight is NOT an amount eaten. For label_only return the label nutrition per100g (per100ml for drinks), estimated_portion_grams=0, estimated_volume_ml=0 unless a labelled serving volume is known, is_prepared_meal=false and item_count=1. Never select the whole package as consumed merely because its weight is printed on the label. If label and an actual cake slice/food portion are both shown, use visible_food and estimate only the visible edible portion. '+
     'For drinks only (not soup or sauce), set is_liquid=true and estimated_volume_ml to the total visible drink volume; the six nutrition fields named per_100g must represent PER100ML for these liquid entries. Estimate a visible glass/can/bottle volume when no label is readable and mark it approximate. Solid foods use is_liquid=false, estimated_volume_ml=0. '+
     'A prepared meal served together on ONE plate, bowl or food container must be ONE combined entry, including all its ingredients, sides, sauces and likely cooking oil. For example, mixed roasted vegetables in one container are one meal, not separate carrot, potato and onion entries. Give the combined meal a descriptive name. '+
     'For each prepared meal set is_prepared_meal=true and estimated_portion_grams to your best realistic estimate of the TOTAL visible edible portion weight. Its six per-100g nutrition values must describe the whole mixture in its estimated ingredient proportions; do not simply add per-100g values of individual ingredients. The app will multiply these values by portion grams to show whole-portion calories and macros immediately. This is a rough visual estimate, not a measurement. '+
@@ -4584,7 +4588,7 @@ async function requestItemQuestion(question, item, amount, notes, unit = 'g', it
   const perItem = unit === 'item';
   const suffix = perItem ? 'per_item' : 'per_100g';
   const fields = ['calories','protein','carbs','fat','fiber','salt'].map(name=>`"${name}_${suffix}": number`).join(', ');
-  const prompt = (liquid?'This is a drink. All base nutrition fields named per_100g in this JSON are PER100ML, not per100g. In base mode estimated_grams means consumed MILLILITRES. In item mode estimated_grams is optional physical grams per serving; never change volume from a gram estimate. One serving volume is '+scanVolume(item)+'ml. ':'')+'Help with the selected food. One message may correct its name, ask a question, and ask for serving amount. ' +
+  const prompt = (item.productContext?.portionEvidence==='label_only'?'This entry came from a nutrition label, not a visible consumed portion. Do not fill the amount eaten from package/net weight alone. Use a user-specified amount or an actual visible food portion; if neither exists, leave estimated_grams null and ask for a portion description or photo. If the user explicitly says they ate the whole package, use that stated amount. ':'')+(liquid?'This is a drink. All base nutrition fields named per_100g in this JSON are PER100ML, not per100g. In base mode estimated_grams means consumed MILLILITRES. In item mode estimated_grams is optional physical grams per serving; never change volume from a gram estimate. One serving volume is '+scanVolume(item)+'ml. ':'')+'Help with the selected food. One message may correct its name, ask a question, and ask for serving amount. ' +
     'Selected nutrition basis: '+(perItem ? 'PER ITEM (one piece/serving)' : (liquid?'PER 100 MILLILITRES':'PER 100 GRAMS'))+'. Current item: '+JSON.stringify(item)+'. ' +
     'Current '+(perItem ? 'quantity of items/servings' : (liquid?'consumed millilitres':'serving grams'))+': '+JSON.stringify(amount)+'. Weight of ONE item in grams, if known: '+JSON.stringify(itemWeightG)+'. ' +
     'Previous context: '+JSON.stringify(notes)+'. User message: '+JSON.stringify(question)+'. ' +
@@ -4936,9 +4940,23 @@ async function prepareUploadImage(source){
     return {base64:canvas.toDataURL('image/jpeg',0.75).split(',')[1],mime:'image/jpeg'};
   }finally{URL.revokeObjectURL(url);}
 }
+function labelPhotoFields(fields){
+  // Package weight describes the product, not how much the person ate.
+  setScanUnit(fields,'g');
+  fields.unit='g';fields.grams='';fields.quantity='1';
+  if(!scanLiquid(fields)){
+    fields.itemWeightG='';fields.perItemOrigin=null;
+    for(const field of SCAN_NUTRIENTS)fields[field.item]='';
+  }
+  if(fields.productContext?.portionEvidence!=='label_only')fields.hint=(fields.hint||'')+' Nutrition label only — enter the amount you ate, or ask AI to estimate it. Package weight is not a consumed portion.';
+  fields.productContext={...fields.productContext,portionEvidence:'label_only'};
+  return fields;
+}
+
 function photoEstimateFields(item){
   const fields=itemFromEstimate(item.estimate),totalGrams=item.estimate.typicalWeightG;
-  if(item.estimate.liquid){fields.liquid=true;fields.liquidBasisReady=true;fields.servingVolumeMl=item.estimate.servingVolumeMl/item.itemCount;fields.grams=String(item.estimate.servingVolumeMl);return fields;}
+  if(item.estimate.liquid){fields.liquid=true;fields.liquidBasisReady=true;fields.servingVolumeMl=item.estimate.servingVolumeMl/item.itemCount;fields.grams=String(item.estimate.servingVolumeMl);return item.labelOnly?labelPhotoFields(fields):fields;}
+  if(item.labelOnly)return labelPhotoFields(fields);
   if(totalGrams>0)fields.itemWeightG=String(totalGrams/item.itemCount);
   setScanUnit(fields,'item');fields.quantity=String(item.itemCount);
   fields.hint+=' AI photo estimate, not verified label nutrition. One item means '+(item.itemCount>1?'one visible piece':'the visible meal/piece portion')+(totalGrams>0?' (approximately '+formatScanValue(totalGrams/item.itemCount)+'g)':' — enter its weight or per-item nutrition')+'.';
@@ -4987,6 +5005,7 @@ async function analyzeScanPhotos(photos,session,request){
         note='Label lookup unavailable: '+(error.message||String(error))+'. Using an unverified AI photo estimate; check the package or scan its barcode.';
       }
       if(!active())return;
+      if(item.labelOnly)fields=labelPhotoFields(fields);
       if(note)fields.hint=(fields.hint||'')+' '+note;
       const relevantPhotos=item.photoIndices.map(index=>photos[index-1]);
       drafts.push({...fields,photo:relevantPhotos[0],photos:relevantPhotos,source:fields.source||'photo'});

@@ -1,4 +1,4 @@
-name: Drink nutrition per100ml and per serving
+name: Nutrition labels leave consumed grams empty
 
 on:
   push:
@@ -134,17 +134,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-liquid-units-debug.apk
-          sha256sum daily-intake-liquid-units-debug.apk > SHA256SUMS
+          cp android/app/build/outputs/apk/debug/app-debug.apk daily-intake-label-portions-debug.apk
+          sha256sum daily-intake-label-portions-debug.apk > SHA256SUMS
           cat > release-notes.md <<'NOTES'
-          Identified drinks use Per100ml / Per serving, including editable serving volume and optional physical grams under Details. Conversions preserve the consumed amount and calories; volume edits preserve concentration. Alcohol uses ml rather than estimated gram mass. Liquid barcode portions and explicit AI/photo liquid metadata use these controls. Solid foods retain grams/items. No guessing liquid status from product names alone.
+          Nutrition-label-only photos start in Per100g with consumed grams empty, instead of treating package/net weight as one eaten item. This also applies after a confirmed whole-package database lookup. Actual visible food portions (cake slices, plates) retain automatic weight estimation. Manual grams and explicit Ask AI portion corrections remain available. Drinks retain their corresponding per100ml basis with amount empty for label-only evidence.
 
-          Saving and editing preserve an explicit ml basis, liquid metadata and serving volume. Mixed food/drink totals do not add grams to ml. Current and monthly views and CSV show ml/servings. Existing records are preserved; known legacy drink mass entries convert only in the edit draft. AI and density estimates remain approximate. See docs/LIQUID-UNITS.md.
+          Added explicit per-food portion evidence to the photo schema and guarded consumed amounts in the app. Follow-up AI instructions distinguish package weight from an eaten portion. Existing saved entries are preserved.
 
-          All automated test files passed, including new liquid-unit cases. Browser checks cover30ml50% spirit totals, mode conversion, serving volume changes, save/reload/log editing, photo milk volume, mixed food/drink totals, packaged-food regression, reviewed Ask AI log edits and320/390px widths. No paid live AI requests or physical-device testing. Keeps existing local data and update signing.
+          All automated test files passed, including label-only package-weight guards and visible-slice regressions. Browser checks verified active Per100g/blank grams, refusal to save without an amount, manual100g gives275kcal, visible95g slice estimate retained and confirmed whole-package defaults cleared. No paid live AI or physical-device tests. Keeps existing local data and update signing.
           NOTES
-          if gh release view liquid-units-preview-2026-12-02 >/dev/null 2>&1; then
-            gh release upload liquid-units-preview-2026-12-02 daily-intake-liquid-units-debug.apk SHA256SUMS --clobber
+          if gh release view label-portions-preview-2026-12-03 >/dev/null 2>&1; then
+            gh release upload label-portions-preview-2026-12-03 daily-intake-label-portions-debug.apk SHA256SUMS --clobber
           else
-            gh release create liquid-units-preview-2026-12-02 daily-intake-liquid-units-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Drink nutrition per100ml and per serving' --notes-file release-notes.md --prerelease --latest=false
+            gh release create label-portions-preview-2026-12-03 daily-intake-label-portions-debug.apk SHA256SUMS --target "$GITHUB_SHA" --title 'Nutrition labels leave consumed grams empty' --notes-file release-notes.md --prerelease --latest=false
           fi
